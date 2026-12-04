@@ -453,7 +453,7 @@ AFRAME.registerComponent("world", {
       const at = onRim(p.angle, 9);
       e.setAttribute("position", `${at.x} 0 ${at.z}`);
       e.setAttribute("rotation", `0 ${-p.angle} 0`);
-      e.setAttribute("portal", { url: p.url, title: p.title, sub: p.sub, color: p.color, image: `assets/portals/${p.id}.jpg`, size: p.size ?? 1 });
+      e.setAttribute("portal", { url: p.url, title: p.title, sub: p.sub, color: p.color, image: `assets/portals/${p.id}.jpg?v=3`, size: p.size ?? 1 });
       holder.appendChild(e);
     }
     // section names, written on the floor
