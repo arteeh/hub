@@ -4,7 +4,7 @@ const RADIUS = 10; // platform
 const REACH = 9.55; // how far from the centre you can walk
 
 const PORTALS = [
-  { id: "greenhouse", url: "https://greenhouse.arteeh.com/", title: "Greenhouse", sub: "greenhouse.arteeh.com", color: "#3dffa8", angle: 0, size: 1.25 },
+  { id: "greenhouse", url: "https://greenhouse.arteeh.com/", title: "Greenhouse", sub: "greenhouse.arteeh.com", color: "#3dffa8", angle: 0 },
   { id: "github", url: "https://github.com/arteeh", title: "GitHub", sub: "@arteeh", color: "#a78bfa", angle: -54 },
   { id: "x", url: "https://x.com/arteehlive", title: "X", sub: "@arteehlive", color: "#dfe6ee", angle: -84 },
   { id: "linkedin", url: "https://www.linkedin.com/in/arteeh", title: "LinkedIn", sub: "Maarten de Jong", color: "#3b9bff", angle: -114 },
