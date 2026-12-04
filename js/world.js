@@ -197,49 +197,6 @@ AFRAME.registerComponent("motes", {
   },
 });
 
-/* ---------- the floating thing in the middle ---------- */
-
-AFRAME.registerComponent("core", {
-  init() {
-    const g = new THREE.Group();
-    const ico = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.7, 1)),
-      new THREE.LineBasicMaterial({ color: "#9ff0ff", transparent: true, opacity: 0.9 }),
-    );
-    const heart = new THREE.Mesh(new THREE.IcosahedronGeometry(0.33, 2), new THREE.MeshBasicMaterial({ color: "#ff7ae0" }));
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.58, 32, 16), new THREE.MeshBasicMaterial({
-      color: "#ff4fd8", transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false,
-    }));
-    const ring = (r, c) => new THREE.Mesh(new THREE.TorusGeometry(r, 0.018, 8, 120), new THREE.MeshBasicMaterial({ color: c }));
-    this.r1 = ring(1.0, "#7fe8ff");
-    this.r2 = ring(1.2, "#ff8ae6");
-    this.r3 = ring(1.4, "#ffd27f");
-    g.add(ico, heart, halo, this.r1, this.r2, this.r3);
-    this.ico = ico;
-    this.heart = heart;
-    this.el.object3D.add(g);
-  },
-  tick(t) {
-    const s = t / 1000;
-    this.ico.rotation.set(s * 0.21, s * 0.33, 0);
-    this.heart.scale.setScalar(1 + Math.sin(s * 2.2) * 0.08);
-    this.r1.rotation.set(s * 0.5, s * 0.2, 0);
-    this.r2.rotation.set(1.2 + s * 0.3, 0, s * 0.4);
-    this.r3.rotation.set(0.4, s * 0.25, 0.9 + s * 0.15);
-    this.el.object3D.position.y = 5.5 + Math.sin(s * 0.8) * 0.12;
-  },
-});
-
-// Turns an entity around its vertical axis to face the viewer.
-AFRAME.registerComponent("face-viewer", {
-  init() { this.p = new THREE.Vector3(); this.me = new THREE.Vector3(); },
-  tick() {
-    camPos(this.el.sceneEl, this.p);
-    this.el.object3D.getWorldPosition(this.me);
-    this.el.object3D.rotation.y = Math.atan2(this.p.x - this.me.x, this.p.z - this.me.z);
-  },
-});
-
 /* ---------- portals ---------- */
 
 const PORTAL_VERT = `
@@ -474,7 +431,6 @@ AFRAME.registerComponent("walker", {
       // forward * z + right * x, where right = (-f.z, 0, f.x)
       rig.position.x += (this.f.x * z - this.f.z * x) * step;
       rig.position.z += (this.f.z * z + this.f.x * x) * step;
-      document.body.classList.add("moved");
     }
     // stay on the platform (measured at your head, so it also holds in room-scale VR)
     rig.updateMatrixWorld(true);
