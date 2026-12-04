@@ -223,7 +223,7 @@ const PORTAL_FRAG = `
     float r = length(p);
     if (r > 1.0) discard;
     float ang = atan(p.y, p.x);
-    float edge = smoothstep(0.5, 1.0, r);
+    float edge = smoothstep(0.64, 1.0, r); // swirl only the rim: keep the card's text clear
     // swirl the edge of the picture around
     float a2 = ang + edge * edge * (1.3 + 0.3 * sin(time * 0.7)) + time * 0.3 * edge * edge;
     vec2 q = vec2(cos(a2), sin(a2)) * r * 0.5 + 0.5;
@@ -324,10 +324,10 @@ AFRAME.registerComponent("portal", {
     this.el.object3D.worldToLocal(this.p);
     const dist = Math.hypot(this.p.x, this.p.z);
     this.surface.uniforms.hover.value = THREE.MathUtils.clamp((3.2 - dist) / 2.5, 0, 1);
-    // walked into it, through the front?
-    const inside = Math.abs(this.p.x) < this.w * 0.42;
-    if (inside && this.p.z < 0.15 && this.wasFront) warp(this.data.url, this.data.color);
-    this.wasFront = this.p.z >= 0.15;
+    // stepped onto the hex base, coming from the front? (base: radius w/2, squashed to 0.45 deep)
+    const onBase = Math.abs(this.p.x) < this.w * 0.433 && Math.abs(this.p.z) < this.w * 0.225;
+    if (onBase && this.fromFront) warp(this.data.url, this.data.color);
+    if (!onBase) this.fromFront = this.p.z > 0;
   },
 });
 
@@ -453,7 +453,7 @@ AFRAME.registerComponent("world", {
       const at = onRim(p.angle, 9);
       e.setAttribute("position", `${at.x} 0 ${at.z}`);
       e.setAttribute("rotation", `0 ${-p.angle} 0`);
-      e.setAttribute("portal", { url: p.url, title: p.title, sub: p.sub, color: p.color, image: `assets/portals/${p.id}.jpg?v=3`, size: p.size ?? 1 });
+      e.setAttribute("portal", { url: p.url, title: p.title, sub: p.sub, color: p.color, image: `assets/portals/${p.id}.jpg?v=5`, size: p.size ?? 1 });
       holder.appendChild(e);
     }
     // section names, written on the floor
