@@ -1,6 +1,7 @@
 import {createServer as http} from 'node:http';
 import {createServer as https} from 'node:https';
 import {readFileSync, writeFileSync, renameSync} from 'node:fs';
+import {createHmac, randomBytes} from 'node:crypto';
 import {Server} from 'socket.io';
 
 const allowed = new Map([
@@ -11,6 +12,8 @@ const capacity = 40;
 
 // Anonymous counters: arrivals per site and portal walk-throughs, per day.
 // No addresses, IDs or timestamps are kept. COUNTS_FILE persists them.
+// Unique visitors: the address is hashed with a random secret that lives
+// only in memory and is replaced, with the day's hashes, at midnight.
 const portals = new Set(['greenhouse', 'github', 'x', 'linkedin', 'ito', 'ki', 'hexwar']);
 const countsFile = process.env.COUNTS_FILE;
 let counts = {total: {}, days: {}};
@@ -31,9 +34,21 @@ function save() {
     console.error('Could not save counts:', error.message);
   }
 }
+const today = () => new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Amsterdam'});
+let seen = {day: '', secret: null, codes: new Set()};
+function firstToday(room, address) {
+  const day = today();
+  if (seen.day !== day) seen = {day, secret: randomBytes(32), codes: new Set()};
+  if (!address || seen.codes.size >= 100000) return false;
+  const code = createHmac('sha256', seen.secret).update(room + '\n' + address).digest('base64url').slice(0, 16);
+  if (seen.codes.has(code)) return false;
+  seen.codes.add(code);
+  return true;
+}
 function count(room, key) {
-  const day = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Amsterdam'});
-  for (const scope of [counts.total, counts.days[day] ??= {}]) {
+  const day = today();
+  // A sum of daily uniques is not a unique count, so those stay per day.
+  for (const scope of key === 'unique' ? [counts.days[day] ??= {}] : [counts.total, counts.days[day] ??= {}]) {
     const site = scope[room] ??= {};
     site[key] = (site[key] ?? 0) + 1;
   }
@@ -87,6 +102,9 @@ io.on('connection', socket => {
     socket.emit('connectSuccess', {joinedTime});
     occupantsChanged();
     count(room, 'visits');
+    // Only Cloudflare can reach the relay, so its header is the visitor.
+    const address = socket.handshake.headers['cf-connecting-ip'] || socket.handshake.address;
+    if (firstToday(room, address)) count(room, 'unique');
   });
 
   let leftBy;
