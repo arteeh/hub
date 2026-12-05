@@ -101,3 +101,9 @@ io.on('connection', socket => {
 });
 
 server.listen(8080, '0.0.0.0');
+
+function shutdown() {
+  io.close(() => process.exit(0));
+}
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
