@@ -28,6 +28,9 @@ to the two distinct local static-server origins.
 
 The rooms are separate. The relay forwards pose and one palette index per
 visitor; no accounts, mic, camera, chat, or persistent visitor records.
+It keeps anonymous daily counters: arrivals per site and which Hub portal a
+visitor walked through, saved to `COUNTS_FILE` when set. Update the relay's
+portal list when adding a portal.
 Browser origins are allowlisted but are not an authentication mechanism.
 A public proxy should rate-limit new connections and avoid logging visitor
 addresses if logs are not needed.

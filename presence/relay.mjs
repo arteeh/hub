@@ -1,4 +1,6 @@
-import {createServer} from 'node:http';
+import {createServer as http} from 'node:http';
+import {createServer as https} from 'node:https';
+import {readFileSync, writeFileSync, renameSync} from 'node:fs';
 import {Server} from 'socket.io';
 
 const allowed = new Map([
@@ -6,11 +8,47 @@ const allowed = new Map([
   [process.env.GREENHOUSE_ORIGIN || 'https://greenhouse.arteeh.com', 'greenhouse']
 ]);
 const capacity = 40;
-const server = createServer((req, res) => {
+
+// Anonymous counters: arrivals per site and portal walk-throughs, per day.
+// No addresses, IDs or timestamps are kept. COUNTS_FILE persists them.
+const portals = new Set(['greenhouse', 'github', 'x', 'linkedin', 'ito', 'ki', 'hexwar']);
+const countsFile = process.env.COUNTS_FILE;
+let counts = {total: {}, days: {}};
+try {
+  if (countsFile) counts = JSON.parse(readFileSync(countsFile, 'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+let saveTimer;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  if (!countsFile) return;
+  try {
+    writeFileSync(countsFile + '.tmp', JSON.stringify(counts, null, 1) + '\n');
+    renameSync(countsFile + '.tmp', countsFile);
+  } catch (error) {
+    console.error('Could not save counts:', error.message);
+  }
+}
+function count(room, key) {
+  const day = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Amsterdam'});
+  for (const scope of [counts.total, counts.days[day] ??= {}]) {
+    const site = scope[room] ??= {};
+    site[key] = (site[key] ?? 0) + 1;
+  }
+  saveTimer ??= setTimeout(save, 10000);
+}
+function handleRequest(req, res) {
   const ok = req.url === '/health' && req.method === 'GET';
   res.writeHead(ok ? 200 : 404, {'content-type': 'text/plain'});
   res.end(ok ? 'ok\n' : 'not found\n');
-});
+}
+const server = process.env.ORIGIN_TLS === '1' ? https({
+  key: readFileSync('/run/origin.key'),
+  cert: readFileSync('/run/origin.pem'),
+  minVersion: 'TLSv1.2'
+}, handleRequest) : http(handleRequest);
 const io = new Server(server, {
   serveClient: false,
   maxHttpBufferSize: 4096,
@@ -48,6 +86,14 @@ io.on('connection', socket => {
     socket.join(room);
     socket.emit('connectSuccess', {joinedTime});
     occupantsChanged();
+    count(room, 'visits');
+  });
+
+  let leftBy;
+  socket.on('portal', id => {
+    if (!joined || leftBy || room !== 'hub' || !portals.has(id)) return;
+    leftBy = id;
+    count(room, 'portal:' + id);
   });
 
   // One non-persistent robot per socket. Rebuild outgoing packets so clients
@@ -103,6 +149,7 @@ io.on('connection', socket => {
 server.listen(8080, '0.0.0.0');
 
 function shutdown() {
+  save();
   io.close(() => process.exit(0));
 }
 process.once('SIGTERM', shutdown);

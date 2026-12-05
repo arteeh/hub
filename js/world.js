@@ -254,7 +254,7 @@ const GLOW_FRAG = `
 
 AFRAME.registerComponent("portal", {
   schema: {
-    url: { type: "string" }, title: { type: "string" }, sub: { type: "string" },
+    name: { type: "string" }, url: { type: "string" }, title: { type: "string" }, sub: { type: "string" },
     color: { type: "color" }, image: { type: "string" }, size: { default: 1 },
   },
   init() {
@@ -326,7 +326,7 @@ AFRAME.registerComponent("portal", {
     this.surface.uniforms.hover.value = THREE.MathUtils.clamp((3.2 - dist) / 2.5, 0, 1);
     // stepped onto the hex base, coming from the front? (base: radius w/2, squashed to 0.45 deep)
     const onBase = Math.abs(this.p.x) < this.w * 0.433 && Math.abs(this.p.z) < this.w * 0.225;
-    if (onBase && this.fromFront) warp(this.data.url, this.data.color);
+    if (onBase && this.fromFront) warp(this.data.url, this.data.color, this.data.name);
     if (!onBase) this.fromFront = this.p.z > 0;
   },
 });
@@ -356,9 +356,10 @@ function cover(color, from, to, ms, done) {
   step();
 }
 
-function warp(url, color) {
+function warp(url, color, name) {
   if (warping) return;
   warping = true;
+  window.visitorPortal?.(name);
   document.body.classList.add("warping");
   cover(color, 0, 1, 500, () => window.location.assign(url));
 }
@@ -456,7 +457,7 @@ AFRAME.registerComponent("world", {
       const at = onRim(p.angle, 9);
       e.setAttribute("position", `${at.x} 0 ${at.z}`);
       e.setAttribute("rotation", `0 ${-p.angle} 0`);
-      e.setAttribute("portal", { url: p.url, title: p.title, sub: p.sub, color: p.color, image: `assets/portals/${p.id}.jpg?v=5`, size: p.size ?? 1 });
+      e.setAttribute("portal", { name: p.id, url: p.url, title: p.title, sub: p.sub, color: p.color, image: `assets/portals/${p.id}.jpg?v=5`, size: p.size ?? 1 });
       holder.appendChild(e);
     }
     // section names, written on the floor
