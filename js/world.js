@@ -365,7 +365,10 @@ function warp(url, color) {
 
 function spawn() {
   const rig = document.querySelector("#rig");
-  rig.object3D.position.set(0, 0, 7.5);
+  // Spread arrivals over a small disk at the original spawn, away from the portals.
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 1.65 * Math.sqrt(Math.random());
+  rig.object3D.position.set(radius * Math.cos(angle), 0, 7.5 + radius * Math.sin(angle));
   rig.object3D.rotation.set(0, 0, 0);
   const cam = document.querySelector("#head");
   if (cam.components["look-controls"]) {
