@@ -2,6 +2,14 @@
   "name": "arteeh-presence",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node relay.mjs" },
-  "dependencies": { "socket.io": "4.8.4" }
+  "scripts": {
+    "start": "node relay.mjs"
+  },
+  "dependencies": {
+    "open-easyrtc": "2.1.8",
+    "socket.io": "4.8.4"
+  },
+  "overrides": {
+    "ws": "8.23.1"
+  }
 }

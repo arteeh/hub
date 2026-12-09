@@ -3,6 +3,10 @@ services:
     build: .
     ports:
       - "127.0.0.1:8089:8080"
+    volumes:
+      - ./credentials/turn.secret:/run/turn.secret:ro,Z
+    mem_limit: 192m
+    cpus: 0.5
     restart: always
     read_only: true
     healthcheck:
@@ -10,4 +14,19 @@ services:
       interval: 30s
       timeout: 5s
     cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  turn:
+    image: docker.io/coturn/coturn:4.19.2-r0
+    network_mode: host
+    entrypoint: ["/usr/bin/turnserver"]
+    command: ["-c", "/run/turnserver.conf"]
+    volumes:
+      - ./credentials/turnserver.conf:/run/turnserver.conf:ro,Z
+    tmpfs: [/tmp]
+    restart: always
+    cpus: 0.5
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
     security_opt: [no-new-privileges:true]
