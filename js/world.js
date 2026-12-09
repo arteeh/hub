@@ -226,8 +226,12 @@ function warp(url, color, name) {
   if (warping) return;
   warping = true;
   window.visitorPortal?.(name);
-  document.body.classList.add("warping");
-  cover(color, 0, 1, 500, () => window.location.assign(url));
+  cover(color, 0, 1, 500, () => {
+    // An app link may leave this document alive without a pageshow on return.
+    veil.visible = false;
+    warping = false;
+    window.location.assign(url);
+  });
 }
 
 function spawn() {
@@ -242,13 +246,8 @@ function spawn() {
     cam.components["look-controls"].yawObject.rotation.y = 0;
     cam.components["look-controls"].pitchObject.rotation.x = 0;
   }
-  warping = false;
-  document.body.classList.remove("warping");
   cover("#05030c", 1, 0, 1200);
 }
-
-// Coming back with the browser's back button: don't stand in the portal you left through.
-window.addEventListener("pageshow", (e) => { if (e.persisted) spawn(); });
 
 /* ---------- walking ---------- */
 
@@ -280,7 +279,6 @@ AFRAME.registerComponent("walker", {
     rig.rotation.y += a;
   },
   tick(t, dt) {
-    if (warping) return;
     const k = this.keys;
     let x = 0, z = 0;
     if (k.has("KeyW") || k.has("ArrowUp")) z += 1;
