@@ -21,3 +21,13 @@ The event bubbles once per outside-to-inside transition by the local camera.
 The component renders and detects entry; the host decides whether to travel.
 Placement doesn't broadcast anything. A future host can validate destinations
 and share placement data without sharing another player's entry or navigation.
+
+### Personal portals
+
+Open **Menu** (M on desktop, Y on the left VR controller), add an HTTPS URL under
+**Saved sites**, and choose **Place portal**. Saved sites stay in this browser
+on this origin. Portals are private and temporary; existing multiplayer presence
+still shares the guest robot, not saved links or personal portals.
+
+Shared controls, local avatar, menu and personal portals come from
+[A-Worlds](https://github.com/arteeh/a-worlds/tree/master/libraries), pinned in `js/aw/`.

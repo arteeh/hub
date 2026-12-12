@@ -1,7 +1,6 @@
 /* arteeh.com: a round platform in orbit, with portals to other places on the web. */
 const THREE = AFRAME.THREE;
 const RADIUS = 10; // platform
-const REACH = 9.55; // how far from the centre you can walk
 
 const PORTALS = [
   { id: "greenhouse", url: "https://greenhouse.arteeh.com/", title: "Greenhouse", sub: "greenhouse.arteeh.com", color: "#3dffa8", angle: 0 },
@@ -22,7 +21,6 @@ const onRim = (deg, r) => {
   const a = THREE.MathUtils.degToRad(deg);
   return new THREE.Vector3(Math.sin(a) * r, 0, -Math.cos(a) * r);
 };
-const camPos = (scene, out) => scene.camera.getWorldPosition(out);
 
 /* ---------- the platform ---------- */
 
@@ -223,7 +221,7 @@ function cover(color, from, to, ms, done) {
 }
 
 function warp(url, color, name) {
-  if (warping) return;
+  if (warping || document.querySelector("#rig").components["aw-controls"]?.isSuspended()) return;
   warping = true;
   window.visitorPortal?.(name);
   cover(color, 0, 1, 500, () => {
@@ -241,81 +239,26 @@ function spawn() {
   const radius = 1.65 * Math.sqrt(Math.random());
   rig.object3D.position.set(radius * Math.cos(angle), 0, 7.5 + radius * Math.sin(angle));
   rig.object3D.rotation.set(0, 0, 0);
-  const cam = document.querySelector("#head");
-  if (cam.components["look-controls"]) {
+  const cam = document.querySelector("#camera");
+  if (cam?.components?.["look-controls"]) {
     cam.components["look-controls"].yawObject.rotation.y = 0;
     cam.components["look-controls"].pitchObject.rotation.x = 0;
   }
   cover("#05030c", 1, 0, 1200);
 }
 
-/* ---------- walking ---------- */
-
-const joy = { x: 0, y: 0 };
-
-AFRAME.registerComponent("walker", {
-  schema: { speed: { default: 3.2 } },
-  init() {
-    this.keys = new Set();
-    this.stick = { x: 0, y: 0 };
-    this.turned = false;
-    this.f = new THREE.Vector3();
-    this.head = new THREE.Vector3();
-    window.addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey) this.keys.add(e.code); });
-    window.addEventListener("keyup", (e) => this.keys.delete(e.code));
-    window.addEventListener("blur", () => this.keys.clear());
-    const left = document.querySelector("#left-hand"), right = document.querySelector("#right-hand");
-    left.addEventListener("thumbstickmoved", (e) => { this.stick.x = e.detail.x; this.stick.y = e.detail.y; });
-    right.addEventListener("thumbstickmoved", (e) => this.snapTurn(e.detail.x));
-  },
-  snapTurn(x) {
-    if (Math.abs(x) < 0.3) { this.turned = false; return; }
-    if (this.turned || Math.abs(x) < 0.75) return;
-    this.turned = true;
-    const rig = this.el.object3D, a = x > 0 ? -Math.PI / 6 : Math.PI / 6;
-    camPos(this.el.sceneEl, this.head);
-    const off = rig.position.clone().sub(this.head).applyAxisAngle(THREE.Object3D.DEFAULT_UP, a);
-    rig.position.set(this.head.x + off.x, rig.position.y, this.head.z + off.z);
-    rig.rotation.y += a;
-  },
-  tick(t, dt) {
-    const k = this.keys;
-    let x = 0, z = 0;
-    if (k.has("KeyW") || k.has("ArrowUp")) z += 1;
-    if (k.has("KeyS") || k.has("ArrowDown")) z -= 1;
-    if (k.has("KeyD") || k.has("ArrowRight")) x += 1;
-    if (k.has("KeyA") || k.has("ArrowLeft")) x -= 1;
-    if (Math.hypot(this.stick.x, this.stick.y) > 0.15) { x += this.stick.x; z -= this.stick.y; }
-    x += joy.x; z += joy.y;
-    const len = Math.hypot(x, z);
-    const rig = this.el.object3D;
-    if (len > 0.01) {
-      if (len > 1) { x /= len; z /= len; }
-      const run = k.has("ShiftLeft") || k.has("ShiftRight") ? 1.8 : 1;
-      const step = this.data.speed * run * Math.min(dt, 100) / 1000;
-      this.el.sceneEl.camera.getWorldDirection(this.f);
-      this.f.y = 0;
-      this.f.normalize();
-      // forward * z + right * x, where right = (-f.z, 0, f.x)
-      rig.position.x += (this.f.x * z - this.f.z * x) * step;
-      rig.position.z += (this.f.z * z + this.f.x * x) * step;
-    }
-    // stay on the platform (measured at your head, so it also holds in room-scale VR)
-    rig.updateMatrixWorld(true);
-    camPos(this.el.sceneEl, this.head);
-    const r = Math.hypot(this.head.x, this.head.z);
-    if (r > REACH) {
-      rig.position.x -= this.head.x * (1 - REACH / r);
-      rig.position.z -= this.head.z * (1 - REACH / r);
-    }
-  },
-});
-
 /* ---------- building the world ---------- */
 
 AFRAME.registerComponent("world", {
   init() {
     const holder = this.el;
+    const fixed = PORTALS.map(p => onRim(p.angle, 9));
+    holder.sceneEl.addEventListener("loaded", () => {
+      holder.sceneEl.components["aw-portals"].validate = ({x, y, z}) =>
+        Math.abs(y) < 0.5 && Math.hypot(x, z) <= 8.8 &&
+        Math.hypot(x, z - 7.5) >= 2.45 &&
+        fixed.every(p => Math.hypot(p.x - x, p.z - z) >= 1.8);
+    }, { once: true });
     holder.addEventListener("portal-enter", ({detail}) => warp(detail.url, detail.color, detail.name));
     for (const p of PORTALS) {
       const {x, z} = onRim(p.angle, 9);
@@ -338,26 +281,4 @@ AFRAME.registerComponent("world", {
     sign("PROJECTS", 84);
     this.el.sceneEl.addEventListener("loaded", () => spawn(), { once: true });
   },
-});
-
-/* ---------- touch joystick ---------- */
-
-window.addEventListener("DOMContentLoaded", () => {
-  const pad = document.getElementById("joy"), knob = document.getElementById("knob");
-  if (!pad) return;
-  let id = null;
-  const move = (e) => {
-    const b = pad.getBoundingClientRect();
-    let dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
-    const max = b.width / 2, l = Math.hypot(dx, dy);
-    if (l > max) { dx *= max / l; dy *= max / l; }
-    knob.style.transform = `translate(${dx}px, ${dy}px)`;
-    joy.x = dx / max;
-    joy.y = -dy / max;
-  };
-  pad.addEventListener("pointerdown", (e) => { id = e.pointerId; pad.setPointerCapture(id); move(e); e.preventDefault(); });
-  pad.addEventListener("pointermove", (e) => { if (e.pointerId === id) move(e); });
-  const end = (e) => { if (e.pointerId !== id) return; id = null; joy.x = joy.y = 0; knob.style.transform = ""; };
-  pad.addEventListener("pointerup", end);
-  pad.addEventListener("pointercancel", end);
 });

@@ -15,8 +15,12 @@
 
 	<link rel="stylesheet" href="style.css?v=5">
 	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+	<script src="js/aw/controls.js?v=c688e90"></script>
+	<script src="js/aw/avatar.js?v=c688e90"></script>
+	<script src="js/aw/menu.js?v=c688e90"></script>
+	<script src="js/aw/portals.js?v=c688e90"></script>
 	<script src="js/portals.js?v=1"></script>
-	<script src="js/world.js?v=9"></script>
+	<script src="js/world.js?v=10"></script>
 	<meta name="presence-server" content="https://multiplayer.arteeh.com">
 	<script src="js/visitors.js?v=4" data-room="hub"></script>
 </head>
@@ -25,7 +29,7 @@
 
 	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
 			 loading-screen="dotsColor: #ff4fd8; backgroundColor: #05030c"
-			 vr-mode-ui="enabled: true">
+			 vr-mode-ui="enabled: true" aw-menu aw-portals>
 
 		<a-assets>
 			<img id="sky" src="assets/sky.jpg?v=6">
@@ -40,10 +44,10 @@
 		<a-entity platform></a-entity>
 		<a-entity motes></a-entity>
 		<a-entity world></a-entity>
-		<a-entity id="rig" position="0 0 7.5" walker>
-			<a-entity id="head" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
-			<a-entity id="left-hand" hand-controls="hand: left; handModelStyle: lowPoly; color: #ffcfa8"></a-entity>
-			<a-entity id="right-hand" hand-controls="hand: right; handModelStyle: lowPoly; color: #ffcfa8"></a-entity>
+		<a-entity id="rig" position="0 0 7.5" aw-controls="bounds: circle; boundsRadius: 9.55" aw-avatar>
+			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
+			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
+			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
 		</a-entity>
 
 	</a-scene>
