@@ -16,21 +16,22 @@
 
 	<link rel="stylesheet" href="style.css?v=5">
 	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-	<script src="js/aw/controls.js?v=2a75e18"></script>
-	<script src="js/aw/avatar.js?v=2a75e18"></script>
-	<script src="js/aw/menu.js?v=2a75e18"></script>
-	<script src="js/aw/portals.js?v=2a75e18"></script>
-	<script src="js/aw/client.js?v=2a75e18"></script>
-	<script src="js/aw/handoff.js?v=2a75e18"></script>
-	<script src="js/aw/personal.js?v=2a75e18" data-picker="https://arteeh.com/picker/"></script>
+	<script src="js/aw/controls.js?v=503e22d"></script>
+	<script src="js/aw/avatar.js?v=503e22d"></script>
+	<script src="js/aw/orbit.js?v=503e22d"></script>
+	<script src="js/aw/menu.js?v=503e22d"></script>
+	<script src="js/aw/portals.js?v=503e22d"></script>
+	<script src="js/aw/client.js?v=503e22d"></script>
+	<script src="js/aw/handoff.js?v=503e22d"></script>
+	<script src="js/aw/personal.js?v=503e22d" data-picker="https://arteeh.com/picker/"></script>
 	<script src="js/portals.js?v=1"></script>
 	<script src="js/world.js?v=10"></script>
 	<meta name="presence-server" content="https://multiplayer.arteeh.com">
-	<script src="js/aw/presence.js?v=2a75e18" data-room="hub"></script>
-	<script src="js/aw/sharing.js?v=2a75e18"></script>
-	<script src="js/aw/shared-portals.js?v=2a75e18"></script>
-	<script src="js/aw/voice.js?v=2a75e18"></script>
-	<script src="js/aw/identity.js?v=2a75e18"></script>
+	<script src="js/aw/presence.js?v=503e22d" data-room="hub"></script>
+	<script src="js/aw/sharing.js?v=503e22d"></script>
+	<script src="js/aw/shared-portals.js?v=503e22d"></script>
+	<script src="js/aw/voice.js?v=503e22d"></script>
+	<script src="js/aw/identity.js?v=503e22d"></script>
 </head>
 
 <body>
@@ -39,11 +40,9 @@
 			 loading-screen="dotsColor: #ff4fd8; backgroundColor: #05030c"
 			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
 
-		<a-assets>
-			<img id="sky" src="assets/sky.jpg?v=6">
-		</a-assets>
 
-		<a-sky src="#sky" radius="900" rotation="2 -25 0"></a-sky>
+		<a-entity aw-orbit-sky></a-entity>
+		<a-entity aw-orbit-planet></a-entity>
 
 		<a-entity light="type: ambient; color: #8a86c8; intensity: 0.9"></a-entity>
 		<a-entity light="type: directional; color: #cfe0ff; intensity: 1.6" position="-6 10 -4"></a-entity>
