@@ -11,10 +11,199 @@ const allowed = new Map([
 ]);
 const capacity = 40;
 
-// Anonymous counters: arrivals per site and portal walk-throughs, per day.
-// No addresses, IDs or timestamps are kept. COUNTS_FILE persists them.
-// Unique visitors: the address is hashed with a random secret that lives
-// only in memory and is replaced, with the day's hashes, at midnight.
+const MAX_PORTALS_PER_ROOM = 24;
+const MAX_PORTALS_PER_OWNER = 4;
+const MAX_PORTAL_TTL_MS = 600_000;
+const MIN_PORTAL_TTL_MS = 1000;
+const MAX_PORTAL_ID_LENGTH = 64;
+const MAX_PORTAL_OWNER_LENGTH = 32;
+const MAX_PORTAL_TITLE_LENGTH = 80;
+const MAX_PORTAL_URL_LENGTH = 2048;
+const MAX_PORTAL_COORD = 10_000;
+const PORTAL_CONTROL_RE = /[\p{Cc}]/u;
+
+function round4(n) {
+  return Math.round(n * 10000) / 10000;
+}
+
+function sanitizeShortText(raw, maxLen) {
+  if (typeof raw !== 'string') return '';
+  let cleaned = raw.replace(/[\p{Cc}]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  if (cleaned.length > maxLen) cleaned = cleaned.slice(0, maxLen).trim();
+  return cleaned;
+}
+
+function validatePortalUrl(raw) {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > MAX_PORTAL_URL_LENGTH || PORTAL_CONTROL_RE.test(trimmed)) return null;
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:') return null;
+  if (parsed.username !== '' || parsed.password !== '') return null;
+  if (!parsed.hostname || parsed.origin === 'null') return null;
+  if (parsed.href.length > MAX_PORTAL_URL_LENGTH) return null;
+  return parsed.href;
+}
+
+function parsePortalPosition(raw) {
+  let x;
+  let y;
+  let z;
+  if (Array.isArray(raw) && raw.length === 3) {
+    x = Number(raw[0]);
+    y = Number(raw[1]);
+    z = Number(raw[2]);
+  } else if (raw && typeof raw === 'object') {
+    x = Number(raw.x);
+    y = Number(raw.y);
+    z = Number(raw.z);
+  } else {
+    return null;
+  }
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null;
+  if (Math.abs(x) > MAX_PORTAL_COORD || Math.abs(y) > MAX_PORTAL_COORD || Math.abs(z) > MAX_PORTAL_COORD) return null;
+  return [round4(x), round4(y), round4(z)];
+}
+
+function createRoomPortalStore() {
+  const rooms = new Map();
+
+  function pruneRoom(roomName, now) {
+    const map = rooms.get(roomName);
+    if (!map) return null;
+    for (const [key, entry] of map.entries()) {
+      if (entry.expiresAt <= now) map.delete(key);
+    }
+    if (map.size === 0) {
+      rooms.delete(roomName);
+      return null;
+    }
+    return map;
+  }
+
+  function toWire(entry, now) {
+    const ttlMs = Math.max(MIN_PORTAL_TTL_MS, Math.floor(entry.expiresAt - now));
+    return {
+      portalKey: entry.portalKey,
+      id: entry.id,
+      ownerId: entry.ownerId,
+      owner: entry.owner,
+      audience: 'anyone-here',
+      url: entry.url,
+      title: entry.title,
+      position: entry.position.slice(),
+      rotationY: entry.rotationY,
+      ttlMs,
+      createdAt: entry.createdAt
+    };
+  }
+
+  return {
+    upsert(roomName, ownerId, rawPortal, now = Date.now()) {
+      const cleanRoom = sanitizeShortText(roomName, MAX_PORTAL_ID_LENGTH);
+      const cleanOwnerId = sanitizeShortText(ownerId, MAX_PORTAL_ID_LENGTH);
+      if (!cleanRoom || !cleanOwnerId || !rawPortal || typeof rawPortal !== 'object') return null;
+      if (rawPortal.audience !== 'anyone-here') return null;
+
+      const id = sanitizeShortText(rawPortal.id, MAX_PORTAL_ID_LENGTH);
+      if (!id) return null;
+      const url = validatePortalUrl(rawPortal.url);
+      if (!url) return null;
+      const position = parsePortalPosition(rawPortal.position);
+      if (!position) return null;
+      const rotY = Number(rawPortal.rotationY);
+      if (!Number.isFinite(rotY)) return null;
+      const rawTtlMs = Number(rawPortal.ttlMs);
+      if (!Number.isFinite(rawTtlMs) || rawTtlMs <= 0) return null;
+
+      const ttlMs = Math.min(MAX_PORTAL_TTL_MS, Math.max(MIN_PORTAL_TTL_MS, Math.floor(rawTtlMs)));
+      const owner = sanitizeShortText(rawPortal.owner, MAX_PORTAL_OWNER_LENGTH) || cleanOwnerId.slice(0, 12);
+      const title = sanitizeShortText(rawPortal.title, MAX_PORTAL_TITLE_LENGTH) || new URL(url).hostname;
+      const portalKey = `${cleanOwnerId}:${id}`;
+      const createdAt = Number.isFinite(Number(rawPortal.createdAt)) ? Number(rawPortal.createdAt) : now;
+
+      let map = pruneRoom(cleanRoom, now);
+      if (!map) {
+        map = new Map();
+        rooms.set(cleanRoom, map);
+      }
+
+      if (!map.has(portalKey)) {
+        let ownerCount = 0;
+        for (const existing of map.values()) {
+          if (existing.ownerId === cleanOwnerId) ownerCount += 1;
+        }
+        if (ownerCount >= MAX_PORTALS_PER_OWNER) return null;
+        if (map.size >= MAX_PORTALS_PER_ROOM) return null;
+      }
+
+      const entry = {
+        portalKey,
+        id,
+        ownerId: cleanOwnerId,
+        owner,
+        url,
+        title,
+        position,
+        rotationY: round4(rotY),
+        createdAt,
+        expiresAt: now + ttlMs
+      };
+      map.set(portalKey, entry);
+      return toWire(entry, now);
+    },
+
+    remove(roomName, ownerId, rawTarget, now = Date.now()) {
+      const cleanRoom = sanitizeShortText(roomName, MAX_PORTAL_ID_LENGTH);
+      const cleanOwnerId = sanitizeShortText(ownerId, MAX_PORTAL_ID_LENGTH);
+      if (!cleanRoom || !cleanOwnerId) return null;
+
+      let rawId = '';
+      if (typeof rawTarget === 'string') {
+        const prefix = `${cleanOwnerId}:`;
+        rawId = rawTarget.startsWith(prefix) ? rawTarget.slice(prefix.length) : rawTarget;
+      } else if (rawTarget && typeof rawTarget === 'object') {
+        if (typeof rawTarget.id === 'string' && rawTarget.id.trim()) {
+          rawId = rawTarget.id;
+        } else if (typeof rawTarget.portalKey === 'string') {
+          const prefix = `${cleanOwnerId}:`;
+          if (rawTarget.portalKey.startsWith(prefix)) {
+            rawId = rawTarget.portalKey.slice(prefix.length);
+          }
+        }
+      }
+
+      const id = sanitizeShortText(rawId, MAX_PORTAL_ID_LENGTH);
+      if (!id) return null;
+      const portalKey = `${cleanOwnerId}:${id}`;
+
+      const map = pruneRoom(cleanRoom, now);
+      let removed = false;
+      if (map) {
+        removed = map.delete(portalKey);
+        if (map.size === 0) rooms.delete(cleanRoom);
+      }
+      return {removed, portalKey, ownerId: cleanOwnerId, id};
+    },
+
+    snapshot(roomName, now = Date.now()) {
+      const cleanRoom = sanitizeShortText(roomName, MAX_PORTAL_ID_LENGTH);
+      if (!cleanRoom) return [];
+      const map = pruneRoom(cleanRoom, now);
+      if (!map) return [];
+      const list = [];
+      for (const entry of map.values()) list.push(toWire(entry, now));
+      return list;
+    }
+  };
+}
+
+const portalStore = createRoomPortalStore();
 const portals = new Set(['greenhouse', 'github', 'x', 'linkedin', 'ito', 'ki', 'hexwar']);
 const countsFile = process.env.COUNTS_FILE;
 let counts = {total: {}, days: {}};
@@ -48,7 +237,6 @@ function firstToday(room, address) {
 }
 function count(room, key) {
   const day = today();
-  // A sum of daily uniques is not a unique count, so those stay per day.
   for (const scope of key === 'unique' ? [counts.days[day] ??= {}] : [counts.total, counts.days[day] ??= {}]) {
     const site = scope[room] ??= {};
     site[key] = (site[key] ?? 0) + 1;
@@ -61,8 +249,8 @@ function handleRequest(req, res) {
   res.end(ok ? 'ok\n' : 'not found\n');
 }
 const server = process.env.ORIGIN_TLS === '1' ? https({
-  key: readFileSync('/run/origin.key'),
-  cert: readFileSync('/run/origin.pem'),
+  key: readFileSync(process.env.ORIGIN_KEY_FILE || '/run/origin.key'),
+  cert: readFileSync(process.env.ORIGIN_CERT_FILE || '/run/origin.pem'),
   minVersion: 'TLSv1.2'
 }, handleRequest) : http(handleRequest);
 const io = new Server(server, {
@@ -74,8 +262,7 @@ const io = new Server(server, {
   }
 });
 
-// Each origin has its own EasyRTC application, not just a differently named room.
-const secret = readFileSync(process.env.TURN_SECRET_FILE || '/run/turn.secret','utf8').trim();
+const secret = readFileSync(process.env.TURN_SECRET_FILE || '/run/turn.secret', 'utf8').trim();
 if (secret.length < 32) throw Error('TURN shared secret too short');
 rtc.events.on('authenticate', (socket, id, app, user, credential, msg, next) =>
   next(allowed.get(socket.handshake.headers.origin) === app ? null : Error('Wrong application')));
@@ -83,31 +270,75 @@ rtc.events.on('roomJoin', (conn, room, params, next) => {
   const socket = conn.socket;
   if (room !== allowed.get(socket.handshake.headers.origin)) return next(Error('Wrong room'));
   rtc.events.defaultListeners.roomJoin(conn, room, params, (err, result) => {
-    if (!err && !socket.data.counted) {
-      socket.data.counted = true;
-      count(room,'visits');
-      if (firstToday(room,socket.handshake.headers['cf-connecting-ip'] || socket.handshake.address)) count(room,'unique');
-      socket.on('portal', id => {
-        if (room === 'hub' && !socket.data.left && portals.has(id)) {
-          socket.data.left = true;
-          count(room,'portal:'+id);
-        }
+    if (!err) {
+      if (!socket.data.counted) {
+        socket.data.counted = true;
+        count(room, 'visits');
+        if (firstToday(room, socket.handshake.headers['cf-connecting-ip'] || socket.handshake.address)) count(room, 'unique');
+        socket.on('portal', id => {
+          if (room === 'hub' && !socket.data.left && portals.has(id)) {
+            socket.data.left = true;
+            count(room, 'portal:' + id);
+          }
+        });
+      }
+
+      const peerId = typeof conn.getEasyrtcid === 'function' ? String(conn.getEasyrtcid() || '') : '';
+      socket.data.awPortalsRoom = room;
+      socket.data.awPortalsPeerId = peerId;
+      socket.join(`aw-portals:${room}`);
+
+      if (!socket.data.awPortalsBound) {
+        socket.data.awPortalsBound = true;
+        socket.on('aw-portal-sync', () => {
+          const activeRoom = socket.data.awPortalsRoom;
+          if (!activeRoom) return;
+          socket.emit('aw-portal-snapshot', {
+            room: activeRoom,
+            portals: portalStore.snapshot(activeRoom)
+          });
+        });
+        socket.on('aw-portal-upsert', rawPortal => {
+          const activeRoom = socket.data.awPortalsRoom;
+          const activePeer = socket.data.awPortalsPeerId;
+          if (!activeRoom || !activePeer) return;
+          const stored = portalStore.upsert(activeRoom, activePeer, rawPortal);
+          if (stored) socket.to(`aw-portals:${activeRoom}`).emit('aw-portal-upsert', stored);
+        });
+        socket.on('aw-portal-remove', rawTarget => {
+          const activeRoom = socket.data.awPortalsRoom;
+          const activePeer = socket.data.awPortalsPeerId;
+          if (!activeRoom || !activePeer) return;
+          const removed = portalStore.remove(activeRoom, activePeer, rawTarget);
+          if (removed) {
+            socket.to(`aw-portals:${activeRoom}`).emit('aw-portal-remove', {
+              portalKey: removed.portalKey,
+              ownerId: removed.ownerId,
+              id: removed.id
+            });
+          }
+        });
+      }
+
+      socket.emit('aw-portal-snapshot', {
+        room,
+        portals: portalStore.snapshot(room)
       });
     }
-    next(err,result);
+    next(err, result);
   });
 });
 rtc.events.on('getIceConfig', (conn, next) => {
-  const username = Math.floor(Date.now()/1000 + 3600) + ':' + conn.getEasyrtcid();
+  const username = Math.floor(Date.now() / 1000 + 3600) + ':' + conn.getEasyrtcid();
   const host = process.env.TURN_HOST || 'turn.arteeh.com';
-  next(null,[{urls:['stun:'+host+':3478']},
-    {urls:['turn:'+host+':3478?transport=udp','turn:'+host+':3478?transport=tcp'],
-     username, credential:createHmac('sha1',secret).update(username).digest('base64')}]);
+  next(null, [{urls: ['stun:' + host + ':3478']},
+    {urls: ['turn:' + host + ':3478?transport=udp', 'turn:' + host + ':3478?transport=tcp'],
+      username, credential: createHmac('sha1', secret).update(username).digest('base64')}]);
 });
-rtc.listen(null,io,{apiEnable:false,demosEnable:false,roomDefaultEnable:false,
-  sessionEnable:false, sessionCookieEnable:false,roomMaxConnection:capacity,logLevel:'error'}, err => {
+rtc.listen(null, io, {apiEnable: false, demosEnable: false, roomDefaultEnable: false,
+  sessionEnable: false, sessionCookieEnable: false, roomMaxConnection: capacity, logLevel: 'error'}, err => {
   if (err) throw err;
-  server.listen(8080,'0.0.0.0');
+  server.listen(Number(process.env.PORT) || 8080, process.env.BIND || '0.0.0.0');
 });
 
 function shutdown() {
