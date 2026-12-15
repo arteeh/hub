@@ -6,8 +6,8 @@ import rtc from 'open-easyrtc';
 import {Server} from 'socket.io';
 
 const allowed = new Map([
-  [process.env.HUB_ORIGIN || 'https://arteeh.com', 'hub'],
-  [process.env.GREENHOUSE_ORIGIN || 'https://greenhouse.arteeh.com', 'greenhouse']
+  [process.env.HUB_ORIGIN || 'https://arteeh.com', new Set(['hub', 'avatars-hub', 'avatars-100avatars', 'avatars-vrmc', 'avatars-commons'])],
+  [process.env.GREENHOUSE_ORIGIN || 'https://greenhouse.arteeh.com', new Set(['greenhouse'])]
 ]);
 const capacity = 40;
 
@@ -204,7 +204,7 @@ function createRoomPortalStore() {
 }
 
 const portalStore = createRoomPortalStore();
-const portals = new Set(['greenhouse', 'github', 'x', 'linkedin', 'ito', 'ki', 'hexwar']);
+const portals = new Set(['greenhouse', 'avatars', 'github', 'x', 'linkedin', 'ito', 'ki', 'hexwar']);
 const countsFile = process.env.COUNTS_FILE;
 let counts = {total: {}, days: {}};
 try {
@@ -264,11 +264,14 @@ const io = new Server(server, {
 
 const secret = readFileSync(process.env.TURN_SECRET_FILE || '/run/turn.secret', 'utf8').trim();
 if (secret.length < 32) throw Error('TURN shared secret too short');
-rtc.events.on('authenticate', (socket, id, app, user, credential, msg, next) =>
-  next(allowed.get(socket.handshake.headers.origin) === app ? null : Error('Wrong application')));
+rtc.events.on('authenticate', (socket, id, app, user, credential, msg, next) => {
+  const rooms = allowed.get(socket.handshake.headers.origin);
+  next(rooms && rooms.has(app) ? null : Error('Wrong application'));
+});
 rtc.events.on('roomJoin', (conn, room, params, next) => {
   const socket = conn.socket;
-  if (room !== allowed.get(socket.handshake.headers.origin)) return next(Error('Wrong room'));
+  const rooms = allowed.get(socket.handshake.headers.origin);
+  if (!rooms || !rooms.has(room) || (typeof conn.getAppName === 'function' && conn.getAppName() !== room)) return next(Error('Wrong room'));
   rtc.events.defaultListeners.roomJoin(conn, room, params, (err, result) => {
     if (!err) {
       if (!socket.data.counted) {
