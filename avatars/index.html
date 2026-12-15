@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<link rel="a-worlds" href="/avatars/world.json">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Open Avatar Hub</title>
+	<meta name="description" content="Curated open-license avatar galleries for Web VR.">
+
+	<link rel="icon" href="/favicon.ico" sizes="32x32">
+	<link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
+	<link rel="manifest" href="/favicons/site.webmanifest">
+	<meta name="theme-color" content="#101830">
+
+	<link rel="stylesheet" href="../style.css?v=5">
+	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+	<script src="../js/aw/controls.js?v=90a76ae"></script>
+	<script src="../js/aw/avatar.js?v=90a76ae"></script>
+	<script src="../js/aw/menu.js?v=90a76ae"></script>
+	<script src="../js/aw/portals.js?v=90a76ae"></script>
+	<script src="../js/aw/client.js?v=90a76ae"></script>
+	<script src="world.js?v=1"></script>
+	<meta name="presence-server" content="https://multiplayer.arteeh.com">
+	<script src="../js/aw/presence.js?v=90a76ae" data-room="avatars-hub"></script>
+	<script src="../js/aw/sharing.js?v=90a76ae"></script>
+	<script src="../js/aw/shared-portals.js?v=90a76ae"></script>
+	<script src="../js/aw/voice.js?v=90a76ae"></script>
+	<script src="../js/aw/identity.js?v=90a76ae"></script>
+</head>
+
+<body>
+
+	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
+			 loading-screen="dotsColor: #00e5ff; backgroundColor: #101830"
+			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
+
+		<a-entity light="type: hemisphere; color: #c8dcff; groundColor: #3b4263; intensity: 1.1"></a-entity>
+		<a-entity light="type: ambient; color: #b8c9ee; intensity: 0.55"></a-entity>
+		<a-entity light="type: directional; color: #ffebd0; intensity: 1.45" position="10 14 7"></a-entity>
+		<a-entity light="type: directional; color: #9ec5ff; intensity: 0.7" position="-9 8 -8"></a-entity>
+		<a-entity light="type: point; color: #bfe8ff; intensity: 4.5; distance: 18" position="0 5.4 0"></a-entity>
+		<a-entity light="type: point; color: #ffd9b3; intensity: 2.6; distance: 11" position="-4.2 3.2 5.4"></a-entity>
+
+		<a-entity avatar-hub-world></a-entity>
+
+		<a-entity position="0 0 -10.6" rotation="0 0 0"
+			aw-portal="url: https://arteeh.com/avatars/100avatars/; title: 100Avatars; subtitle: Polygonal Mind · CC0 · 12 Avatars; color: #00e5ff; vr: true; model: procedural; size: 1"></a-entity>
+		<a-entity position="-7.09 0 -7.88" rotation="0 42 0"
+			aw-portal="url: https://arteeh.com/avatars/vrmc/; title: VRM Consortium; subtitle: Official VRM 1.0 Samples; color: #ffb86c; vr: true; model: procedural; size: 1"></a-entity>
+		<a-entity position="7.09 0 -7.88" rotation="0 -42 0"
+			aw-portal="url: https://arteeh.com/avatars/commons/; title: Open Commons; subtitle: ToxSam · Quaternius · Classics · CC0; color: #6ee7b7; vr: true; model: procedural; size: 1"></a-entity>
+		<a-entity position="-10.54 0 1.11" rotation="0 96 0"
+			aw-portal="url: https://arteeh.com/; title: arteeh.com; subtitle: Orbital Hub; color: #ff4fd8; vr: true; model: auto; size: 1"></a-entity>
+		<a-entity position="10.54 0 1.11" rotation="0 -96 0"
+			aw-portal="url: https://greenhouse.arteeh.com/; title: Greenhouse; subtitle: Floating Island; color: #3dffa8; vr: true; model: auto; size: 1"></a-entity>
+		<a-entity position="7.09 0 7.88" rotation="0 -138 0"
+			aw-portal="url: https://creativecommons.org/publicdomain/zero/1.0/; title: CC0 1.0 License; subtitle: creativecommons.org; color: #cbd5e1; vr: false; model: procedural; size: 1"></a-entity>
+
+		<a-entity position="-5.2 1.25 4.8" rotation="0 52 0"
+			aw-mirror="width: 1.75; height: 2.3; resolution: 1024; frame: true; frameColor: #1f2b44; frameWidth: 0.07; tint: #f2f7ff"></a-entity>
+
+		<a-entity id="rig" aw-person position="0 0 8.5" aw-controls="bounds: circle; boundsRadius: 12.2" aw-avatar>
+			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
+			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
+			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
+		</a-entity>
+
+	</a-scene>
+
+	<div id="joy" aria-hidden="true"><div id="knob"></div></div>
+
+</body>
+
+</html>

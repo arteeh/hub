@@ -1,0 +1,36 @@
+{
+  "manifestVersion": "1.0",
+  "name": "100Avatars Gallery",
+  "description": "A futuristic cyber-arcade gallery showcasing 12 CC0 public domain avatars by Polygonal Mind and M3.",
+  "url": "https://arteeh.com/avatars/100avatars/",
+  "author": "arteeh",
+  "icon": "/favicons/icon-192.png",
+  "capabilities": [
+    "vr",
+    "desktop",
+    "mobile",
+    "controls",
+    "avatar",
+    "menu",
+    "portals",
+    "presence",
+    "voice",
+    "shared-portals",
+    "avatar-sharing",
+    "identity",
+    "friends"
+  ],
+  "compatibility": {
+    "menu": "1.0",
+    "avatar": "1.0",
+    "portals": "1.0",
+    "controls": "1.0"
+  },
+  "tags": [
+    "avatars",
+    "100avatars",
+    "polygonal-mind",
+    "cc0",
+    "gallery"
+  ]
+}
