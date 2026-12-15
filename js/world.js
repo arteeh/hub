@@ -1,18 +1,18 @@
-/* arteeh.com: a round platform in orbit, with portals to other places on the web. */
+(() => {
 const THREE = AFRAME.THREE;
-const RADIUS = 10; // platform
+const RADIUS = 10;
 
 const PORTALS = [
-  { id: "greenhouse", url: "https://greenhouse.arteeh.com/", title: "Greenhouse", sub: "greenhouse.arteeh.com", color: "#3dffa8", angle: 0 },
-  { id: "github", url: "https://github.com/arteeh", title: "GitHub", sub: "@arteeh", color: "#a78bfa", angle: -54 },
-  { id: "x", url: "https://x.com/arteehlive", title: "X", sub: "@arteehlive", color: "#dfe6ee", angle: -84 },
-  { id: "linkedin", url: "https://www.linkedin.com/in/arteeh", title: "LinkedIn", sub: "Maarten de Jong", color: "#3b9bff", angle: -114 },
-  { id: "ito", url: "https://github.com/arteeh/ito", title: "Ito", sub: "immersive teleoperation", color: "#ff8a3d", angle: 54 },
-  { id: "ki", url: "https://github.com/arteeh/ki", title: "Ki", sub: "the agent with one endless chat", color: "#ff4fd8", angle: 84 },
-  { id: "hexwar", url: "https://github.com/arteeh/hexwar", title: "Hexwar", sub: "a hex strategy game", color: "#ff3b5c", angle: 114 },
+  { id: "greenhouse", url: "https://greenhouse.arteeh.com/", title: "Greenhouse", sub: "greenhouse.arteeh.com", color: "#3dffa8", preview: "assets/portals/greenhouse.jpg?v=5", angle: -16, vr: "true" },
+  { id: "avatars", url: "https://arteeh.com/avatars/", title: "Avatars", sub: "open avatar galleries", color: "#5ef2ff", angle: 16, vr: "true", model: "procedural" },
+  { id: "github", url: "https://github.com/arteeh", title: "GitHub", sub: "@arteeh", color: "#a78bfa", preview: "assets/portals/github.jpg?v=5", angle: -54, vr: "false" },
+  { id: "x", url: "https://x.com/arteehlive", title: "X", sub: "@arteehlive", color: "#dfe6ee", preview: "assets/portals/x.jpg?v=5", angle: -84, vr: "false" },
+  { id: "linkedin", url: "https://www.linkedin.com/in/arteeh", title: "LinkedIn", sub: "Maarten de Jong", color: "#3b9bff", preview: "assets/portals/linkedin.jpg?v=5", angle: -114, vr: "false" },
+  { id: "ito", url: "https://github.com/arteeh/ito", title: "Ito", sub: "immersive teleoperation", color: "#ff8a3d", preview: "assets/portals/ito.jpg?v=5", angle: 54, vr: "false" },
+  { id: "ki", url: "https://github.com/arteeh/ki", title: "Ki", sub: "the agent with one endless chat", color: "#ff4fd8", preview: "assets/portals/ki.jpg?v=5", angle: 84, vr: "false" },
+  { id: "hexwar", url: "https://github.com/arteeh/hexwar", title: "Hexwar", sub: "a hex strategy game", color: "#ff3b5c", preview: "assets/portals/hexwar.jpg?v=5", angle: 114, vr: "false" },
 ];
 
-// Colours go to the shaders as raw sRGB, the way they look in CSS.
 const rgb = (hex) => {
   const n = parseInt(hex.slice(1), 16);
   return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
@@ -21,8 +21,6 @@ const onRim = (deg, r) => {
   const a = THREE.MathUtils.degToRad(deg);
   return new THREE.Vector3(Math.sin(a) * r, 0, -Math.cos(a) * r);
 };
-
-/* ---------- the platform ---------- */
 
 AFRAME.registerComponent("platform", {
   init() {
@@ -51,7 +49,6 @@ AFRAME.registerComponent("platform", {
           float r = length(vPos);
           float a = atan(vPos.y, vPos.x);
           vec3 col = mix(vec3(0.10, 0.08, 0.19), vec3(0.035, 0.03, 0.07), smoothstep(0.0, R, r));
-          // hexagonal tiles
           vec2 h = vPos / 0.9;
           vec2 s = vec2(1.0, 1.7320508);
           vec2 ha = mod(h, s) - s * 0.5, hb = mod(h - s * 0.5, s) - s * 0.5;
@@ -59,7 +56,6 @@ AFRAME.registerComponent("platform", {
           vec2 q = abs(hc);
           float hexd = 0.5 - max(dot(q, normalize(vec2(1.0, 1.7320508))), q.x);
           float tile = 1.0 - smoothstep(0.0, 0.035, hexd);
-          // rings and spokes
           float rd = abs(fract(r / 1.8 + 0.5) - 0.5) * 1.8;
           float ring = 1.0 - smoothstep(0.01, 0.04, rd);
           float sp = abs(fract(a / 0.2617994 + 0.5) - 0.5) * 0.2617994 * r;
@@ -67,12 +63,10 @@ AFRAME.registerComponent("platform", {
           float wave = pow(0.5 + 0.5 * sin(r * 1.1 - time * 1.4), 10.0);
           vec3 line = mix(vec3(0.25, 0.85, 1.0), vec3(1.0, 0.35, 0.85), 0.5 + 0.5 * sin(a * 2.0 + time * 0.15));
           col += line * (tile * 0.05 + ring * 0.22 + spoke * 0.12) * (0.55 + 1.4 * wave);
-          // a light pool in front of every portal
           for (int i = 0; i < ${PORTALS.length}; i++) {
             vec2 d = vPos - poolPos[i];
             col += poolCol[i] * exp(-dot(d, d) / 1.6) * (0.28 + tile * 0.25);
           }
-          // centre emblem and rim
           col += line * (1.0 - smoothstep(0.02, 0.06, abs(r - 1.2))) * 0.8;
           col += line * smoothstep(R - 0.5, R, r) * 0.7;
           gl_FragColor = vec4(col, 1.0);
@@ -96,13 +90,12 @@ AFRAME.registerComponent("platform", {
     underGlow.position.y = -0.5;
     g.add(underGlow);
 
-    // The rock the platform is built on: a jagged cone hanging below it.
     const rockGeo = new THREE.ConeGeometry(RADIUS - 0.3, 9, 14, 5, false).toNonIndexed();
     const pos = rockGeo.attributes.position;
     const jitter = (x, y, z) => Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453 % 1;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-      if (y < -4.4) continue; // the cone's base becomes the top once flipped: keep it flush
+      if (y < -4.4) continue;
       const k = 1 + 0.22 * jitter(Math.round(x * 10), Math.round(y * 10), Math.round(z * 10));
       pos.setXYZ(i, x * k, y + 0.4 * jitter(Math.round(z * 10), Math.round(x * 10), 1), z * k);
     }
@@ -112,7 +105,6 @@ AFRAME.registerComponent("platform", {
     rock.position.y = -0.5 - 4.5;
     g.add(rock);
 
-    // A low curtain of light along the edge, so you can see where it ends.
     this.curtain = new THREE.ShaderMaterial({
       uniforms: { time: { value: 0 } },
       transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
@@ -131,7 +123,6 @@ AFRAME.registerComponent("platform", {
     curtain.position.y = 0.35;
     g.add(curtain);
 
-    // Bits of rock drifting around the platform.
     this.rocks = [];
     const rockMat = new THREE.MeshStandardMaterial({ color: "#4a4063", roughness: 1, flatShading: true });
     for (let i = 0; i < 18; i++) {
@@ -154,8 +145,6 @@ AFRAME.registerComponent("platform", {
     }
   },
 });
-
-/* ---------- motes of light floating up ---------- */
 
 AFRAME.registerComponent("motes", {
   schema: { count: { default: 500 } },
@@ -183,7 +172,7 @@ AFRAME.registerComponent("motes", {
     }));
     this.el.object3D.add(this.points);
   },
-  tick(t, dt) {
+  tick(_t, dt) {
     const p = this.points.geometry.attributes.position;
     const k = Math.min(dt, 100) / 1000;
     for (let i = 0; i < p.count; i++) {
@@ -194,8 +183,6 @@ AFRAME.registerComponent("motes", {
     p.needsUpdate = true;
   },
 });
-
-/* ---------- travelling ---------- */
 
 let warping = false;
 let veil = null;
@@ -214,27 +201,29 @@ function cover(color, from, to, ms, done) {
     const k = Math.min(1, (performance.now() - t0) / ms);
     veil.material.opacity = from + (to - from) * k * k * (3 - 2 * k);
     veil.visible = veil.material.opacity > 0.001;
-    if (k < 1) scene.renderer.xr.isPresenting ? scene.renderer.xr.getSession().requestAnimationFrame(step) : requestAnimationFrame(step);
+    if (k < 1) {
+      if (scene.renderer.xr.isPresenting) scene.renderer.xr.getSession().requestAnimationFrame(step);
+      else requestAnimationFrame(step);
+    }
     else if (done) done();
   };
   step();
 }
 
 function warp(url, color, name) {
-  if (warping || document.querySelector("#rig").components["aw-controls"]?.isSuspended()) return;
+  if (warping) return false;
   warping = true;
   window.visitorPortal?.(name);
-  cover(color, 0, 1, 500, () => {
-    // An app link may leave this document alive without a pageshow on return.
-    veil.visible = false;
+  cover(color || "#5ef2ff", 0, 1, 450, () => {
+    if (veil) veil.visible = false;
     warping = false;
     window.location.assign(url);
   });
+  return true;
 }
 
 function spawn() {
   const rig = document.querySelector("#rig");
-  // Spread arrivals over a small disk at the original spawn, away from the portals.
   const angle = Math.random() * Math.PI * 2;
   const radius = 1.65 * Math.sqrt(Math.random());
   rig.object3D.position.set(radius * Math.cos(angle), 0, 7.5 + radius * Math.sin(angle));
@@ -247,28 +236,42 @@ function spawn() {
   cover("#05030c", 1, 0, 1200);
 }
 
-/* ---------- building the world ---------- */
-
 AFRAME.registerComponent("world", {
   init() {
     const holder = this.el;
-    const fixed = PORTALS.map(p => onRim(p.angle, 9));
+    const fixed = PORTALS.map((p) => onRim(p.angle, 9));
     holder.sceneEl.addEventListener("loaded", () => {
-      holder.sceneEl.components["aw-portals"].validate = ({x, y, z}) =>
-        Math.abs(y) < 0.5 && Math.hypot(x, z) <= 8.8 &&
-        Math.hypot(x, z - 7.5) >= 2.45 &&
-        fixed.every(p => Math.hypot(p.x - x, p.z - z) >= 1.8);
+      const portals = holder.sceneEl.components["aw-portals"];
+      if (portals) {
+        portals.validate = ({ x, y, z }) =>
+          Math.abs(y) < 0.5 && Math.hypot(x, z) <= 8.8 &&
+          Math.hypot(x, z - 7.5) >= 2.45 &&
+          fixed.every((p) => Math.hypot(p.x - x, p.z - z) >= 1.8);
+        portals.navigate = (url, portal) =>
+          warp(url, (portal && portal.color) || "#5ef2ff", portal && portal.name);
+      }
+      spawn();
     }, { once: true });
-    holder.addEventListener("portal-enter", ({detail}) => warp(detail.url, detail.color, detail.name));
+
     for (const p of PORTALS) {
-      const {x, z} = onRim(p.angle, 9);
-      WorldPortals.place(holder, {
-        name: p.id, url: p.url, title: p.title, sub: p.sub, color: p.color,
-        image: `assets/portals/${p.id}.jpg?v=5`,
-        position: {x, y: 0, z}, rotation: {x: 0, y: -p.angle, z: 0},
+      const { x, z } = onRim(p.angle, 9);
+      const el = document.createElement("a-entity");
+      el.setAttribute("position", `${x} 0 ${z}`);
+      el.setAttribute("rotation", `0 ${-p.angle} 0`);
+      el.setAttribute("aw-portal", {
+        name: p.id,
+        url: p.url,
+        title: p.title,
+        subtitle: p.sub,
+        color: p.color,
+        preview: p.preview || "",
+        size: 1.3,
+        vr: p.vr,
+        model: p.model || "auto",
       });
+      holder.appendChild(el);
     }
-    // section names, written on the floor
+
     const sign = (value, deg) => {
       const e = document.createElement("a-entity");
       const at = onRim(deg, 6);
@@ -279,6 +282,6 @@ AFRAME.registerComponent("world", {
     };
     sign("SOCIALS", -84);
     sign("PROJECTS", 84);
-    this.el.sceneEl.addEventListener("loaded", () => spawn(), { once: true });
   },
 });
+})();

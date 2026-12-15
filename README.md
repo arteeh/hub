@@ -1,26 +1,19 @@
 # hub
 [Visitor presence setup](presence/)
 
-### Placing a portal in another A-Frame scene
+### Placing a static portal in an A-Frame scene
 
-Load `js/portals.js` after A-Frame. Place portals at runtime using plain data;
-position is the centre of the base, and rotation is in degrees:
+Load `js/aw/portals.js` after A-Frame and attach `aw-portal` to an `<a-entity>`:
 
-```js
-const scene = document.querySelector("a-scene");
-const portal = WorldPortals.place(scene, {
-  name: "garden", url: "https://greenhouse.arteeh.com/",
-  title: "Greenhouse", image: "/cards/garden.jpg", color: "#3dffa8",
-  position: {x: 2, y: 0, z: -4}, rotation: {x: 0, y: 45, z: 0},
-});
-portal.addEventListener("portal-enter", ({detail}) => location.assign(detail.url));
-// Later: portal.remove();
+```html
+<a-entity
+  position="2 0 -4"
+  rotation="0 45 0"
+  aw-portal="name: garden; url: https://greenhouse.arteeh.com/; title: Greenhouse; subtitle: greenhouse.arteeh.com; preview: /cards/garden.jpg; color: #3dffa8; vr: true">
+</a-entity>
 ```
 
-The event bubbles once per outside-to-inside transition by the local camera.
-The component renders and detects entry; the host decides whether to travel.
-Placement doesn't broadcast anything. A future host can validate destinations
-and share placement data without sharing another player's entry or navigation.
+`aw-portal` automatically bootstraps `aw-portals` on the scene, renders static portals with the shared shader/model cascade, never broadcasts them to peers, and emits cancelable `aw-portal-enter` events on deliberate confirmation.
 
 ### Visiting together
 
