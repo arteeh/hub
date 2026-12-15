@@ -1,0 +1,37 @@
+{
+  "manifestVersion": "1.0",
+  "name": "Open Commons Pavilion",
+  "description": "A sunlit contemporary art museum pavilion curating CC0 public domain avatars by ToxSam, Quaternius, and Polygonal Mind.",
+  "url": "https://arteeh.com/avatars/commons/",
+  "author": "arteeh",
+  "icon": "/favicons/icon-192.png",
+  "capabilities": [
+    "vr",
+    "desktop",
+    "mobile",
+    "controls",
+    "avatar",
+    "menu",
+    "portals",
+    "presence",
+    "voice",
+    "shared-portals",
+    "avatar-sharing",
+    "identity",
+    "friends"
+  ],
+  "compatibility": {
+    "menu": "1.0",
+    "avatar": "1.0",
+    "portals": "1.0",
+    "controls": "1.0"
+  },
+  "tags": [
+    "avatars",
+    "commons",
+    "cc0",
+    "quaternius",
+    "toxsam",
+    "museum"
+  ]
+}

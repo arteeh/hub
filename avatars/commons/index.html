@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<link rel="a-worlds" href="/avatars/commons/world.json">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Open Commons Pavilion</title>
+	<meta name="description" content="Sunlit contemporary gallery curating CC0 public domain avatars by ToxSam, Quaternius, and Polygonal Mind.">
+
+	<link rel="icon" href="/favicon.ico" sizes="32x32">
+	<link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
+	<link rel="manifest" href="/favicons/site.webmanifest">
+	<meta name="theme-color" content="#e9e4da">
+
+	<link rel="stylesheet" href="../../style.css?v=5">
+	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+	<script src="../../js/aw/controls.js?v=90a76ae"></script>
+	<script src="../../js/aw/avatar.js?v=90a76ae"></script>
+	<script src="../../js/aw/avatar-stand.js?v=90a76ae"></script>
+	<script src="../../js/aw/menu.js?v=90a76ae"></script>
+	<script src="../../js/aw/portals.js?v=90a76ae"></script>
+	<script src="../../js/aw/client.js?v=90a76ae"></script>
+	<script src="world.js?v=1"></script>
+	<meta name="presence-server" content="https://multiplayer.arteeh.com">
+	<script src="../../js/aw/presence.js?v=90a76ae" data-room="avatars-commons"></script>
+	<script src="../../js/aw/sharing.js?v=90a76ae"></script>
+	<script src="../../js/aw/shared-portals.js?v=90a76ae"></script>
+	<script src="../../js/aw/voice.js?v=90a76ae"></script>
+	<script src="../../js/aw/identity.js?v=90a76ae"></script>
+</head>
+
+<body>
+
+	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
+			 loading-screen="dotsColor: #10b981; backgroundColor: #e9e4da"
+			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
+
+		<a-entity light="type: hemisphere; color: #ffffff; groundColor: #d4cbb9; intensity: 1.25"></a-entity>
+		<a-entity light="type: ambient; color: #f4f1ea; intensity: 0.55"></a-entity>
+		<a-entity light="type: directional; color: #fff8eb; intensity: 1.35" position="7 15 6"></a-entity>
+		<a-entity light="type: directional; color: #e4f0ff; intensity: 0.65" position="-7 11 -5"></a-entity>
+		<a-entity light="type: point; color: #fff4de; intensity: 2.2; distance: 12" position="-5.6 4.2 0"></a-entity>
+		<a-entity light="type: point; color: #fff4de; intensity: 2.2; distance: 12" position="0 4.2 -5.8"></a-entity>
+		<a-entity light="type: point; color: #fff4de; intensity: 2.2; distance: 12" position="5.6 4.2 0"></a-entity>
+
+		<a-entity commons-pavilion-world></a-entity>
+
+		<a-entity position="-7.35 0 -2.0" rotation="0 90 0"
+			aw-avatar-stand="src: https://gateway.pinata.cloud/ipfs/Qmed8jVF5FvBn6Jerxk8Wm5DwRjuAHRfBXgofTue37orBC/Avatar_Orion.vrm; name: Orion; author: ToxSam / Polygonal Mind; license: CC0; width: 1.45; height: 2.15; frameColor: #24303f; accentColor: #10b981; resolution: 512"></a-entity>
+		<a-entity position="-7.35 0 2.0" rotation="0 90 0"
+			aw-avatar-stand="src: https://gateway.pinata.cloud/ipfs/QmVvfCcAKYozNQwwxPbHyNohLyBJbTrCBSM1Ycck3ouJSj/Avartar_Aurora.vrm; name: Aurora; author: ToxSam / Polygonal Mind; license: CC0; width: 1.45; height: 2.15; frameColor: #24303f; accentColor: #10b981; resolution: 512"></a-entity>
+
+		<a-entity position="0 0 -7.5" rotation="0 0 0"
+			aw-avatar-stand="src: https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/RobotExpressive/RobotExpressive.glb; name: RobotExpressive; author: Quaternius; license: CC0; width: 1.45; height: 2.15; frameColor: #24303f; accentColor: #3b82f6; resolution: 512"></a-entity>
+
+		<a-entity position="7.35 0 -2.0" rotation="0 -90 0"
+			aw-avatar-stand="src: https://arweave.net/m39XL2LTq_7B1kSjjfsiA_DDqFlfs0TOWjFZy-x8Grc; name: MoonGirl; author: Polygonal Mind; license: CC0; width: 1.45; height: 2.15; frameColor: #24303f; accentColor: #8b5cf6; resolution: 512"></a-entity>
+		<a-entity position="7.35 0 2.0" rotation="0 -90 0"
+			aw-avatar-stand="src: https://arweave.net/mW-D--cWzk7G8efvS8CXMIu_-501NHTHwY8Hi3bjRJ8; name: SharkPerson; author: Polygonal Mind; license: CC0; width: 1.45; height: 2.15; frameColor: #24303f; accentColor: #8b5cf6; resolution: 512"></a-entity>
+
+		<a-entity position="-4.45 1.25 -7.9" rotation="0 0 0"
+			aw-mirror="width: 1.9; height: 2.3; resolution: 1024; frame: true; frameColor: #24303f; frameWidth: 0.07; tint: #fafcff"></a-entity>
+
+		<a-entity position="0 0 7.6" rotation="0 180 0"
+			aw-portal="url: https://arteeh.com/avatars/; title: Avatar Hub; subtitle: Back to Directory; color: #6ee7b7; vr: true; model: procedural; size: 1"></a-entity>
+
+		<a-entity id="rig" aw-person position="0 0 5.1" aw-controls="bounds: box; boundsMin: -6.4 0 -6.4; boundsMax: 6.4 0 6.5" aw-avatar>
+			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
+			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
+			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
+		</a-entity>
+
+	</a-scene>
+
+	<div id="joy" aria-hidden="true"><div id="knob"></div></div>
+
+</body>
+
+</html>
