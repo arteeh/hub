@@ -264,7 +264,7 @@ AFRAME.registerComponent("world", {
         subtitle: p.sub,
         color: p.color,
         preview: p.preview || "",
-        size: 1.3,
+        size: 1.05,
         vr: p.vr,
         model: p.model || "auto",
       });
