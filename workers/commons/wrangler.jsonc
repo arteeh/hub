@@ -1,0 +1,17 @@
+{
+  "name": "aw-commons",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "build": {
+    "command": "node ../publish.mjs commons"
+  },
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "commons.a-worlds.org",
+      "custom_domain": true
+    }
+  ]
+}

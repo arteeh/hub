@@ -1,0 +1,11 @@
+{
+  "name": "aw-hub",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "build": {
+    "command": "node ../publish.mjs hub"
+  },
+  "assets": {
+    "directory": "./public"
+  }
+}

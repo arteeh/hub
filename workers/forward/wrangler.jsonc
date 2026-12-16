@@ -1,0 +1,56 @@
+{
+  "name": "aw-forward",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "main": "../forward.mjs",
+  "routes": [
+    {
+      "pattern": "a-worlds.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.a-worlds.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "square.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "lounge.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "100avatars.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "vrmc.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "commons.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "directory.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "garden.a-worlds.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "greenhouse.a-worlds.com",
+      "custom_domain": true
+    }
+  ]
+}

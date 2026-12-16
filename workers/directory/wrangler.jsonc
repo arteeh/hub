@@ -1,0 +1,17 @@
+{
+  "name": "aw-directory",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "build": {
+    "command": "node ../publish.mjs directory"
+  },
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "directory.a-worlds.org",
+      "custom_domain": true
+    }
+  ]
+}

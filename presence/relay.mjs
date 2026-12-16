@@ -7,7 +7,12 @@ import {Server} from 'socket.io';
 
 const allowed = new Map([
   [process.env.HUB_ORIGIN || 'https://arteeh.com', new Set(['hub', 'town-square', 'avatars-hub', 'avatars-100avatars', 'avatars-vrmc', 'avatars-commons'])],
-  [process.env.GREENHOUSE_ORIGIN || 'https://greenhouse.arteeh.com', new Set(['greenhouse'])]
+  [process.env.GREENHOUSE_ORIGIN || 'https://greenhouse.arteeh.com', new Set(['greenhouse'])],
+  ['https://greenhouse.a-worlds.org', new Set(['greenhouse'])],
+  ['https://square.a-worlds.org', new Set(['town-square'])],
+  ['https://100avatars.a-worlds.org', new Set(['avatars-100avatars'])],
+  ['https://vrmc.a-worlds.org', new Set(['avatars-vrmc'])],
+  ['https://commons.a-worlds.org', new Set(['avatars-commons'])]
 ]);
 const capacity = 40;
 
@@ -264,7 +269,7 @@ const io = new Server(server, {
 
 const secret = readFileSync(process.env.TURN_SECRET_FILE || '/run/turn.secret', 'utf8').trim();
 if (secret.length < 32) throw Error('TURN shared secret too short');
-rtc.events.on('authenticate', (socket, id, app, user, credential, msg, next) => {
+rtc.events.on('authenticate', (socket, _id, app, _user, _credential, _msg, next) => {
   const rooms = allowed.get(socket.handshake.headers.origin);
   next(rooms && rooms.has(app) ? null : Error('Wrong application'));
 });

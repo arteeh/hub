@@ -1,0 +1,17 @@
+{
+  "name": "aw-vrmc",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "build": {
+    "command": "node ../publish.mjs vrmc"
+  },
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "vrmc.a-worlds.org",
+      "custom_domain": true
+    }
+  ]
+}

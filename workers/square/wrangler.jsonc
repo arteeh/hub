@@ -1,0 +1,17 @@
+{
+  "name": "aw-square",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "build": {
+    "command": "node ../publish.mjs square"
+  },
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "square.a-worlds.org",
+      "custom_domain": true
+    }
+  ]
+}

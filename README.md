@@ -26,3 +26,9 @@ Choose **Saved sites → Place portal**, then **Only me**, **Anyone here** or **
 See [A-Worlds](https://github.com/arteeh/a-worlds/tree/master/libraries) for library sources.
 
 Accounts are optional. [Install the personal client](https://github.com/arteeh/a-worlds/tree/master/extension), create an account and enable Account access per site. Compare fingerprints and confirm requests in both toolbar popups before using friends-only delivery. This does not make the destination private.
+
+## Cloudflare Workers
+
+Connect this repository to Workers Builds on master. Each Worker uses its own root directory `workers/<site>`, name `aw-<site>`, blank build command and default `npx wrangler deploy`. Watch the full repository because the published sites share browser scripts, previews and directory metadata. Wrangler invokes the Node packaging script; it copies only public assets and normalizes paths for standalone hosts. No bundler or framework is needed. Run `node workers/publish.mjs` to stage all static sites locally. Each output is in its ignored `public/` directory. Serve one with `npx wrangler dev` from its Worker root.
+
+The hub keeps the portfolio, Nostr and Flathub verification files and redirects old world paths. The forward Worker handles the .com aliases and sends the A-Worlds apex to Town Square. Greenhouse deploys independently. Every multiplayer origin has its own allowed room on the signalling service.

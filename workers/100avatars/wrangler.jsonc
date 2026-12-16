@@ -1,0 +1,17 @@
+{
+  "name": "aw-100avatars",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "build": {
+    "command": "node ../publish.mjs 100avatars"
+  },
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "100avatars.a-worlds.org",
+      "custom_domain": true
+    }
+  ]
+}
