@@ -25,7 +25,7 @@ function getGraphicsController(scene) {
   const G = window.AWorldsGraphics || null;
   if (!G || !scene) return null;
   return G.getController(scene) || G.attach(scene, {
-    quality: "ultra",
+    quality: "auto",
     toneMapping: "agx",
     exposure: 1.08,
     envIntensity: 1.25,

@@ -2699,7 +2699,7 @@
       const onReady = () => {
         if (!tryBuild()) {
           const ctrl = G.getController(sceneEl) || G.attach(sceneEl, {
-            quality: 'ultra',
+            quality: 'auto',
             toneMapping: 'agx',
             exposure: 1.06,
             envIntensity: 1.15

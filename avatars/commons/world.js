@@ -834,7 +834,7 @@
         if (built) return;
         built = true;
         const ctrl = G.getController(sceneEl) || G.attach(sceneEl, {
-          quality: 'ultra',
+          quality: 'auto',
           toneMapping: 'agx',
           exposure: 1.0,
           envIntensity: 1.05

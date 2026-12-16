@@ -943,7 +943,7 @@
       }, { signal });
       const ready = () => {
         const ctrl = G
-          ? (G.getController(scene) || G.attach(scene, { quality: 'ultra', toneMapping: 'agx', exposure: 1.06, envIntensity: 1.05 }))
+          ? (G.getController(scene) || G.attach(scene, { quality: 'auto', toneMapping: 'agx', exposure: 1.06, envIntensity: 1.05 }))
           : null;
         this.ctrl = ctrl;
         if (ctrl) {
