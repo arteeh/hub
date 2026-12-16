@@ -1,0 +1,31 @@
+{
+  "manifestVersion": "1.0",
+  "name": "Welcome Lounge",
+  "description": "Explore movement, menus and portals in a private skylit loft.",
+  "url": "https://arteeh.com/lounge/",
+  "author": "arteeh",
+  "icon": "/favicons/icon-192.png",
+  "capabilities": [
+    "vr",
+    "desktop",
+    "mobile",
+    "controls",
+    "avatar",
+    "menu",
+    "portals",
+    "avatar-sharing",
+    "identity"
+  ],
+  "compatibility": {
+    "menu": "1.0",
+    "avatar": "1.0",
+    "portals": "1.0",
+    "controls": "1.0"
+  },
+  "tags": [
+    "lounge",
+    "tutorial",
+    "solo",
+    "welcome"
+  ]
+}
