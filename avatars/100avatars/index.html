@@ -19,11 +19,12 @@
 	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 	<script src="../../js/aw/controls.js?v=209755c"></script>
 	<script src="../../js/aw/avatar.js?v=209755c"></script>
+	<script src="../../js/aw/graphics.js?v=1"></script>
 	<script src="../../js/aw/avatar-stand.js?v=209755c"></script>
 	<script src="../../js/aw/menu.js?v=209755c"></script>
 	<script src="../../js/aw/portals.js?v=209755c"></script>
 	<script src="../../js/aw/client.js?v=209755c"></script>
-	<script src="world.js?v=2"></script>
+	<script src="world.js?v=3"></script>
 	<meta name="presence-server" content="https://multiplayer.arteeh.com">
 	<script src="../../js/aw/presence.js?v=209755c" data-room="avatars-100avatars"></script>
 	<script src="../../js/aw/sharing.js?v=209755c"></script>
@@ -36,16 +37,15 @@
 
 	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
 			 loading-screen="dotsColor: #00e5ff; backgroundColor: #070a14"
-			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
+			 vr-mode-ui="enabled: true" aw-graphics="quality: ultra; toneMapping: agx; exposure: 1.04; envIntensity: 1.05" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
 
-		<a-entity light="type: hemisphere; color: #c7e6ff; groundColor: #24193d; intensity: 0.92"></a-entity>
-		<a-entity light="type: ambient; color: #7e94be; intensity: 0.38"></a-entity>
-		<a-entity light="type: directional; color: #eef7ff; intensity: 1.25" position="4 10 6"></a-entity>
-		<a-entity light="type: directional; color: #ff8ae2; intensity: 0.55" position="-6 6 -10"></a-entity>
-		<a-entity light="type: point; color: #7ef4ff; intensity: 4.0; distance: 17" position="0 4.8 6.4"></a-entity>
-		<a-entity light="type: point; color: #ff8ae8; intensity: 4.0; distance: 17" position="0 4.8 -1.6"></a-entity>
-		<a-entity light="type: point; color: #7ef4ff; intensity: 4.2; distance: 17" position="0 4.8 -9.6"></a-entity>
-		<a-entity light="type: point; color: #d8f6ff; intensity: 2.8; distance: 12" position="0 3.6 -13.2"></a-entity>
+		<a-entity light="type: hemisphere; color: #b8dcff; groundColor: #1c1333; intensity: 0.48"></a-entity>
+		<a-entity light="type: ambient; color: #556a94; intensity: 0.16"></a-entity>
+		<a-entity light="type: directional; color: #ff6be0; intensity: 0.58" position="-6 6 -10"></a-entity>
+		<a-entity light="type: point; color: #5ce6ff; intensity: 1.45; distance: 15; decay: 2" position="0 5.2 6.4"></a-entity>
+		<a-entity light="type: point; color: #ff6ee0; intensity: 1.4; distance: 15; decay: 2" position="0 5.2 -1.6"></a-entity>
+		<a-entity light="type: point; color: #5ce6ff; intensity: 1.45; distance: 15; decay: 2" position="0 5.2 -9.6"></a-entity>
+		<a-entity light="type: point; color: #cdeeff; intensity: 1.4; distance: 11; decay: 2" position="0 3.8 -13.2"></a-entity>
 
 		<a-entity gallery-100avatars-world></a-entity>
 
