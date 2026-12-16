@@ -25,7 +25,14 @@ function publish(site) {
   }
   if (site === 'hub') {
     for (const file of ['index.html', 'world.json', 'js/world.js', 'assets', 'portal.glb', '.well-known']) copy(file);
-    const rules = ['/avatars https://square.a-worlds.org/#avatars 301', '/avatars/ https://square.a-worlds.org/#avatars 301', '/avatars/world.json https://square.a-worlds.org/world.json 301'];
+    const rules = [
+      '/avatars/index.html https://square.a-worlds.org/#avatars 301',
+      '/avatars/previews/* https://square.a-worlds.org/avatars/previews/:splat 301',
+      '/avatars/loading.js https://100avatars.a-worlds.org/loading.js 301',
+      '/avatars https://square.a-worlds.org/#avatars 301',
+      '/avatars/ https://square.a-worlds.org/#avatars 301',
+      '/avatars/world.json https://square.a-worlds.org/world.json 301'
+    ];
     for (const [name, folder] of Object.entries(sites)) {
       if (name === 'hub') continue;
       const base = 'https://' + name + '.a-worlds.org/';
@@ -55,18 +62,6 @@ function publish(site) {
     copy('avatars/loading.js', 'loading.js');
   }
   copy('directory.json');
-  const files = ['index.html', 'directory.json'];
-  if (site === 'directory') files.push('directories/community-atlas.json', 'directories/orbital-index.json');
-  else if (site !== 'garden') files.push('world.json');
-  if (site === 'hub') files.push('js/world.js');
-  for (const file of files) {
-    const path = resolve(output, file);
-    let text = readFileSync(path, 'utf8').replaceAll('greenhouse.arteeh.com', 'greenhouse.a-worlds.org');
-    for (const [name, folder] of Object.entries(sites)) {
-      if (name !== 'hub') text = text.replaceAll('https://arteeh.com/' + folder + '/', 'https://' + name + '.a-worlds.org/');
-    }
-    writeFileSync(path, text);
-  }
   writeFileSync(resolve(output, '_headers'), '/*\n  Access-Control-Allow-Origin: *\n  X-AW-Site: ' + site + '\n');
 }
 

@@ -51,6 +51,14 @@
     {
       "pattern": "greenhouse.a-worlds.com",
       "custom_domain": true
+    },
+    {
+      "pattern": "www.arteeh.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "greenhouse.arteeh.com",
+      "custom_domain": true
     }
   ]
 }

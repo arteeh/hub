@@ -1,5 +1,5 @@
 # hub
-[Welcome Lounge](https://arteeh.com/lounge/) · [Town Square & Avatar Quarter](https://arteeh.com/square/) · [Personal Hub](https://arteeh.com/) · [Visitor presence setup](presence/)
+[Welcome Lounge](https://lounge.a-worlds.org/) · [Town Square & Avatar Quarter](https://square.a-worlds.org/) · [Personal Hub](https://arteeh.com/) · [Visitor presence setup](presence/)
 
 ### Placing a static portal in an A-Frame scene
 
@@ -9,7 +9,7 @@ Load `js/aw/portals.js` after A-Frame and attach `aw-portal` to an `<a-entity>`:
 <a-entity
   position="2 0 -4"
   rotation="0 45 0"
-  aw-portal="name: garden; url: https://greenhouse.arteeh.com/; title: Greenhouse; subtitle: greenhouse.arteeh.com; preview: /cards/garden.jpg; color: #3dffa8; vr: true">
+  aw-portal="name: garden; url: https://greenhouse.a-worlds.org/; title: Greenhouse; subtitle: greenhouse.a-worlds.org; preview: /cards/garden.jpg; color: #3dffa8; vr: true">
 </a-entity>
 ```
 
