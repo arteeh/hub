@@ -6,15 +6,16 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>VRM Consortium Showcase</title>
-	<meta name="description" content="Official VRM 1.0 reference avatars by VirtualCast and pixiv in a sunlit timber atelier.">
+	<meta name="description" content="Official VRM 1.0 reference avatars by VirtualCast and pixiv in a golden-hour timber atelier.">
 
 	<link rel="icon" href="/favicon.ico" sizes="32x32">
 	<link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
 	<link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
 	<link rel="manifest" href="/favicons/site.webmanifest">
-	<meta name="theme-color" content="#2c2016">
+	<meta name="theme-color" content="#1a120c">
 
 	<link rel="stylesheet" href="../../style.css?v=5">
+	<script src="../loading.js?v=1" data-title="VRM Consortium" data-subtitle="Official VRM 1.0 Reference Showcase" data-accent="#f59e0b" data-bg="#1a120c"></script>
 	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 	<script src="../../js/aw/controls.js?v=4b89bdc"></script>
 	<script src="../../js/aw/avatar.js?v=4b89bdc"></script>
@@ -22,7 +23,7 @@
 	<script src="../../js/aw/menu.js?v=4b89bdc"></script>
 	<script src="../../js/aw/portals.js?v=4b89bdc"></script>
 	<script src="../../js/aw/client.js?v=4b89bdc"></script>
-	<script src="world.js?v=1"></script>
+	<script src="world.js?v=2"></script>
 	<meta name="presence-server" content="https://multiplayer.arteeh.com">
 	<script src="../../js/aw/presence.js?v=4b89bdc" data-room="avatars-vrmc"></script>
 	<script src="../../js/aw/sharing.js?v=4b89bdc"></script>
@@ -34,33 +35,34 @@
 <body>
 
 	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
-			 loading-screen="dotsColor: #f59e0b; backgroundColor: #2c2016"
+			 loading-screen="dotsColor: #f59e0b; backgroundColor: #1a120c"
 			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
 
-		<a-entity light="type: hemisphere; color: #fff6e6; groundColor: #8c6d4f; intensity: 1.2"></a-entity>
-		<a-entity light="type: ambient; color: #f6e7d0; intensity: 0.55"></a-entity>
-		<a-entity light="type: directional; color: #fff2d8; intensity: 1.55" position="6 12 5"></a-entity>
-		<a-entity light="type: directional; color: #e8f1ff; intensity: 0.55" position="-6 8 -5"></a-entity>
-		<a-entity light="type: point; color: #ffd494; intensity: 2.6; distance: 11" position="-2.4 3.4 -3.8"></a-entity>
-		<a-entity light="type: point; color: #ffd494; intensity: 2.6; distance: 11" position="2.4 3.4 -3.8"></a-entity>
-		<a-entity light="type: point; color: #ffe0ad; intensity: 2.2; distance: 11" position="0 3.5 1.8"></a-entity>
+		<a-entity light="type: hemisphere; color: #ffe2bd; groundColor: #3b261a; intensity: 0.85"></a-entity>
+		<a-entity light="type: ambient; color: #543e30; intensity: 0.34"></a-entity>
+		<a-entity light="type: directional; color: #ffd4a3; intensity: 1.65" position="11 7 5"></a-entity>
+		<a-entity light="type: directional; color: #6b8cff; intensity: 0.68" position="-9 10 -6"></a-entity>
+		<a-entity light="type: point; color: #ffca7a; intensity: 3.4; distance: 12" position="-2.3 3.6 -3.7"></a-entity>
+		<a-entity light="type: point; color: #ffca7a; intensity: 3.4; distance: 12" position="2.3 3.6 -3.7"></a-entity>
+		<a-entity light="type: point; color: #ffbe6b; intensity: 2.8; distance: 11" position="3.6 3.5 1.8"></a-entity>
+		<a-entity light="type: point; color: #ffd6a0; intensity: 2.5; distance: 10" position="-4.2 3.1 -1.7"></a-entity>
 
 		<a-entity vrmc-atelier-world></a-entity>
 
 		<a-entity position="-2.15 0 -4.85" rotation="0 10 0"
-			aw-avatar-stand="src: https://raw.githubusercontent.com/vrm-c/vrm-specification/master/samples/Seed-san/vrm/Seed-san.vrm; name: Seed-san; author: VirtualCast, Inc.; license: VRM 1.0; width: 1.45; height: 2.15; frameColor: #4a3525; accentColor: #f59e0b; resolution: 512"></a-entity>
+			aw-avatar-stand="src: https://raw.githubusercontent.com/vrm-c/vrm-specification/master/samples/Seed-san/vrm/Seed-san.vrm; name: Seed-san; author: VirtualCast, Inc.; license: VRM 1.0; width: 1.45; height: 2.15; frameColor: #382519; accentColor: #f59e0b; resolution: 1024; preload: true"></a-entity>
 		<a-entity position="2.15 0 -4.85" rotation="0 -10 0"
-			aw-avatar-stand="src: https://raw.githubusercontent.com/vrm-c/vrm-specification/master/samples/VRM1_Constraint_Twist_Sample/vrm/VRM1_Constraint_Twist_Sample.vrm; name: Twist Sample; author: pixiv Inc.; license: VRM 1.0; width: 1.45; height: 2.15; frameColor: #4a3525; accentColor: #f59e0b; resolution: 512"></a-entity>
+			aw-avatar-stand="src: https://raw.githubusercontent.com/vrm-c/vrm-specification/master/samples/VRM1_Constraint_Twist_Sample/vrm/VRM1_Constraint_Twist_Sample.vrm; name: Twist Sample; author: pixiv Inc.; license: VRM 1.0; width: 1.45; height: 2.15; frameColor: #382519; accentColor: #f59e0b; resolution: 1024; preload: true"></a-entity>
 
 		<a-entity position="-5.82 1.28 -1.725" rotation="0 90 0"
-			aw-mirror="width: 1.85; height: 2.3; resolution: 1024; frame: true; frameColor: #4a3525; frameWidth: 0.08; tint: #fffbf2"></a-entity>
+			aw-mirror="width: 1.85; height: 2.3; resolution: 1024; frame: true; frameColor: #342218; frameWidth: 0.08; tint: #fffaf0"></a-entity>
 
 		<a-entity position="-2.5 0 5.75" rotation="0 180 0"
-			aw-portal="url: https://arteeh.com/avatars/; title: Avatar Hub; subtitle: Back to Directory; color: #ffb86c; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://arteeh.com/avatars/; title: Avatar Hub; subtitle: Back to Directory; color: #ffb86c; preview: ../previews/hub.jpg; vr: true; model: procedural; size: 1"></a-entity>
 		<a-entity position="2.5 0 5.75" rotation="0 180 0"
-			aw-portal="url: https://vrm.dev/en/; title: VRM Consortium; subtitle: vrm.dev; color: #f59e0b; vr: false; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://vrm.dev/en/; title: VRM Consortium; subtitle: vrm.dev; color: #f59e0b; preview: ../previews/vrmdev.jpg; vr: false; model: procedural; size: 1"></a-entity>
 
-		<a-entity id="rig" aw-person position="0 0 3.8" aw-controls="bounds: box; boundsMin: -4.7 0 -4.4; boundsMax: 4.7 0 5.0" aw-avatar>
+		<a-entity id="rig" aw-person position="0 0 3.6" aw-controls="bounds: box; boundsMin: -4.7 0 -4.4; boundsMax: 4.7 0 6.6" aw-avatar>
 			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
 			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
 			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
