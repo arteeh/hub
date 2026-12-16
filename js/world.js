@@ -3,8 +3,7 @@ const THREE = AFRAME.THREE;
 const RADIUS = 10;
 
 const PORTALS = [
-  { id: "greenhouse", url: "https://greenhouse.arteeh.com/", title: "Greenhouse", sub: "greenhouse.arteeh.com", color: "#3dffa8", preview: "assets/portals/greenhouse.jpg?v=5", angle: -16, vr: "true" },
-  { id: "avatars", url: "https://arteeh.com/avatars/", title: "Avatars", sub: "open avatar galleries", color: "#5ef2ff", angle: 16, vr: "true", model: "procedural" },
+  { id: "greenhouse", url: "https://greenhouse.arteeh.com/", title: "Greenhouse", sub: "greenhouse.arteeh.com", color: "#3dffa8", preview: "assets/portals/greenhouse.jpg?v=5", angle: 0, vr: "true" },
   { id: "github", url: "https://github.com/arteeh", title: "GitHub", sub: "@arteeh", color: "#a78bfa", preview: "assets/portals/github.jpg?v=5", angle: -54, vr: "false" },
   { id: "x", url: "https://x.com/arteehlive", title: "X", sub: "@arteehlive", color: "#dfe6ee", preview: "assets/portals/x.jpg?v=5", angle: -84, vr: "false" },
   { id: "linkedin", url: "https://www.linkedin.com/in/arteeh", title: "LinkedIn", sub: "Maarten de Jong", color: "#3b9bff", preview: "assets/portals/linkedin.jpg?v=5", angle: -114, vr: "false" },
