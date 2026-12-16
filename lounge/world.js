@@ -259,48 +259,248 @@
     });
   }
 
-  function loft(root) {
+  function loft(root, ctrl) {
+    const G = window.AWorldsGraphics || null;
     let seed = 164;
     const random = () => {
       seed = seed * 16807 % 2147483647;
       return seed / 2147483647;
     };
-    const solid = (color, options = {}) => new T.MeshStandardMaterial({ color, roughness: 0.78, ...options });
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const registerTex = tex => {
+      if (ctrl && tex) ctrl.registerTexture(tex);
+      return tex;
+    };
+    const makeMat = spec => (ctrl ? ctrl.createMaterial(spec) : new T.MeshStandardMaterial(spec));
     const lit = (color, options = {}) => new T.MeshBasicMaterial({ color, ...options });
-    function grain(color, kind, repeatX, repeatY) {
-      const map = paint(512, 512, (c, w, h) => {
-        const pixels = c.createImageData(w, h);
-        for (let i = 0; i < w * h; i++) {
-          const x = i % w;
-          const y = Math.floor(i / w);
-          let value = 220 + random() * 32;
-          if (kind === 'wood') {
-            const wave = x + Math.cos(y * pi / 128) * 2 + 5 * Math.sin(x / 8 + Math.cos(y * pi / 256));
-            value -= (Math.sin(wave * pi / 4) + Math.cos(wave * pi / 16)) * 14 + 16;
-            if (x % 64 < 2 || (y + Math.floor(x / 64) * 187) % 512 < 2) value = 78;
-          }
-          if (kind === 'wool') value -= ((x + y) % 5) * 7;
-          pixels.data.set([value, value, value, 255], i * 4);
+
+    function grain(color, kind, repeatX, repeatY, opts = {}) {
+      const w = 512;
+      const h = 512;
+      const albedoCanvas = document.createElement('canvas');
+      albedoCanvas.width = w;
+      albedoCanvas.height = h;
+      const aCtx = albedoCanvas.getContext('2d');
+      const aImg = aCtx.createImageData(w, h);
+
+      const heightCanvas = document.createElement('canvas');
+      heightCanvas.width = w;
+      heightCanvas.height = h;
+      const hCtx = heightCanvas.getContext('2d');
+      const hImg = hCtx.createImageData(w, h);
+
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = w;
+      roughCanvas.height = h;
+      const rCtx = roughCanvas.getContext('2d');
+      const rImg = rCtx.createImageData(w, h);
+
+      const aData = aImg.data;
+      const hData = hImg.data;
+      const rData = rImg.data;
+      const tau = pi * 2;
+
+      for (let i = 0; i < w * h; i++) {
+        const x = i % w;
+        const y = Math.floor(i / w);
+        const n = random();
+        let val = 224 + n * 24;
+        let hv = 178 + n * 16;
+        let rv = 212 + n * 22;
+
+        if (kind === 'wood') {
+          const plankX = Math.floor(x / 64);
+          const staggerY = (y + plankX * 187) % 512;
+          const plankY = Math.floor((y + plankX * 187) / 512);
+          const boardHash = Math.sin((plankX * 19.37 + plankY * 73.13) * 1.7) * 0.5 + 0.5;
+          const wave = x + Math.cos(y * pi / 128) * 2 + 5 * Math.sin(x / 8 + Math.cos(y * pi / 256));
+          const rings = Math.sin(wave * pi / 4) * 0.58 + Math.cos(wave * pi / 16) * 0.42;
+
+          const dx = Math.min(x % 64, 64 - (x % 64));
+          const dy = Math.min(staggerY, 512 - staggerY);
+          const bx = clamp(dx / 5.4, 0, 1);
+          const by = clamp(dy / 5.4, 0, 1);
+          const bevel = bx * bx * (3 - 2 * bx) * (by * by * (3 - 2 * by));
+
+          const faceAlbedo = 218 + (boardHash - 0.5) * 26 - rings * 16 + n * 10;
+          val = 66 + (faceAlbedo - 66) * bevel;
+
+          const faceHeight = 202 + (boardHash - 0.5) * 18 - rings * 14 + n * 8;
+          hv = 28 + (faceHeight - 28) * bevel;
+
+          const faceRough = 158 + rings * 20 + (0.5 - boardHash) * 18 + n * 12;
+          rv = 248 + (faceRough - 248) * bevel;
+        } else if (kind === 'plaster') {
+          const sx = x * tau / w;
+          const sy = y * tau / h;
+          const trowel = Math.sin(sx * 2 + Math.cos(sy * 2) * 1.3) * 0.48
+            + Math.cos(sy * 3 - sx + Math.sin(sx * 4) * 0.5) * 0.34
+            + Math.sin((sx + sy) * 6) * 0.18;
+          val = 232 + trowel * 14 + n * 10;
+          hv = 156 + trowel * 52 + n * 14;
+          rv = 216 - trowel * 18 + n * 16;
+        } else if (kind === 'wool') {
+          const sx = x * tau / 16;
+          const sy = y * tau / 16;
+          const weave = Math.sin(sx) * Math.cos(sy) * 0.65 + (((x + y) % 5) - 2) * 0.12;
+          val = 226 - ((x + y) % 5) * 6 + weave * 10 + n * 10;
+          hv = 158 + weave * 56 + n * 14;
+          rv = 230 - weave * 12 + n * 14;
         }
-        c.putImageData(pixels, 0, 0);
-      });
+
+        const idx4 = i * 4;
+        const av = clamp(Math.round(val), 0, 255);
+        const hvv = clamp(Math.round(hv), 0, 255);
+        const rvv = clamp(Math.round(rv), 0, 255);
+        aData[idx4] = av;
+        aData[idx4 + 1] = av;
+        aData[idx4 + 2] = av;
+        aData[idx4 + 3] = 255;
+        hData[idx4] = hvv;
+        hData[idx4 + 1] = hvv;
+        hData[idx4 + 2] = hvv;
+        hData[idx4 + 3] = 255;
+        rData[idx4] = rvv;
+        rData[idx4 + 1] = rvv;
+        rData[idx4 + 2] = rvv;
+        rData[idx4 + 3] = 255;
+      }
+
+      aCtx.putImageData(aImg, 0, 0);
+      hCtx.putImageData(hImg, 0, 0);
+      rCtx.putImageData(rImg, 0, 0);
+
+      const map = new T.CanvasTexture(albedoCanvas);
+      map.colorSpace = T.SRGBColorSpace;
       map.wrapS = map.wrapT = T.RepeatWrapping;
       map.repeat.set(repeatX, repeatY);
-      return solid(color, { map, bumpMap: map, bumpScale: 0.009, roughnessMap: map, roughness: 0.9 });
+
+      const roughnessMap = new T.CanvasTexture(roughCanvas);
+      roughnessMap.colorSpace = T.NoColorSpace;
+      roughnessMap.wrapS = roughnessMap.wrapT = T.RepeatWrapping;
+      roughnessMap.repeat.set(repeatX, repeatY);
+
+      const normalMap = G
+        ? G.createNormalMapFromCanvas(heightCanvas, opts.normalStrength || 2.0, [repeatX, repeatY])
+        : null;
+      const ns = opts.normalScale || 0.65;
+
+      let parallaxSpec;
+      if (opts.parallax) {
+        const heightMap = new T.CanvasTexture(heightCanvas);
+        heightMap.colorSpace = T.NoColorSpace;
+        heightMap.wrapS = heightMap.wrapT = T.RepeatWrapping;
+        heightMap.repeat.set(repeatX, repeatY);
+        parallaxSpec = { ...opts.parallax, heightMap };
+      }
+
+      return makeMat({
+        color,
+        map,
+        normalMap,
+        normalScale: new T.Vector2(ns, ns),
+        roughnessMap,
+        roughness: opts.roughness !== undefined ? opts.roughness : 0.88,
+        metalness: opts.metalness !== undefined ? opts.metalness : 0.0,
+        clearcoat: opts.clearcoat !== undefined ? opts.clearcoat : 0,
+        clearcoatRoughness: opts.clearcoatRoughness !== undefined ? opts.clearcoatRoughness : 0.35,
+        sheen: opts.sheen !== undefined ? opts.sheen : 0,
+        sheenColor: opts.sheenColor,
+        sheenRoughness: opts.sheenRoughness,
+        parallax: parallaxSpec
+      });
     }
 
-    const walnut = grain('#81452e', 'wood', 4, 2);
-    const floor = grain('#e7a469', 'wood', 5, 6);
-    const plaster = grain('#f2dcbc', 'plaster', 6, 3);
-    const cream = grain('#fff1cd', 'wool', 1, 1);
-    const brass = solid('#fab562', { metalness: 0.35, roughness: 0.36 });
-    const dark = solid('#45232a');
-    const slate = solid('#1e353c');
-    const stone = solid('#cb8963');
-    const teal = solid('#307878');
-    const gold = lit('#ffc66c');
-    const lamps = lit('#ffebaf');
-    const glass = lit('#fff3c6', { transparent: true, opacity: 0.44, depthWrite: false });
+    const walnut = grain('#81452e', 'wood', 4, 2, {
+      roughness: 0.7,
+      metalness: 0.03,
+      clearcoat: 0.32,
+      clearcoatRoughness: 0.36,
+      normalStrength: 2.1,
+      normalScale: 0.65
+    });
+    const floor = grain('#e7a469', 'wood', 5, 6, {
+      roughness: 0.64,
+      metalness: 0.02,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.28,
+      normalStrength: 2.4,
+      normalScale: 0.78,
+      parallax: {
+        scale: 0.018,
+        maxDist: 14,
+        selfShadow: 0.3,
+        lightDir: [-4.5, 9.5, 3.2]
+      }
+    });
+    const plaster = grain('#f2dcbc', 'plaster', 6, 3, {
+      roughness: 0.9,
+      metalness: 0.0,
+      normalStrength: 1.8,
+      normalScale: 0.55,
+      parallax: {
+        scale: 0.016,
+        maxDist: 12,
+        selfShadow: 0.18,
+        lightDir: [-4.5, 9.5, 3.2]
+      }
+    });
+    const cream = grain('#fff1cd', 'wool', 2, 2, {
+      roughness: 0.94,
+      sheen: 0.65,
+      sheenColor: '#f0ccb0',
+      sheenRoughness: 0.72,
+      normalStrength: 1.6,
+      normalScale: 0.45
+    });
+    const brass = makeMat({
+      color: '#f2b25c',
+      metalness: 0.88,
+      roughness: 0.24,
+      anisotropy: 0.4,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.2
+    });
+    const dark = makeMat({
+      color: '#45232a',
+      roughness: 0.56,
+      metalness: 0.14,
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.4
+    });
+    const slate = makeMat({
+      color: '#1e353c',
+      roughness: 0.68,
+      metalness: 0.08
+    });
+    const stone = makeMat({
+      color: '#cb8963',
+      roughness: 0.8,
+      metalness: 0.03,
+      normalMap: plaster.normalMap,
+      normalScale: new T.Vector2(0.35, 0.35)
+    });
+    const teal = makeMat({
+      color: '#307878',
+      roughness: 0.86,
+      sheen: 0.65,
+      sheenColor: '#a8ded8',
+      sheenRoughness: 0.72
+    });
+    const gold = lit('#ffc66c', { toneMapped: false });
+    const lamps = lit('#ffebaf', { toneMapped: false });
+    const glass = makeMat({
+      color: '#fff3c6',
+      emissive: '#ffc97a',
+      emissiveIntensity: 0.42,
+      roughness: 0.14,
+      metalness: 0.04,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08,
+      transparent: true,
+      opacity: 0.46,
+      depthWrite: false
+    });
     const cube = new T.BoxGeometry();
     const ball = new T.SphereGeometry(1, 14, 10);
     const tube = new T.CylinderGeometry(1, 1, 1, 28);
@@ -320,21 +520,30 @@
     const block = (...params) => stamp(cube, ...params);
     const orb = (...params) => stamp(ball, ...params);
     const drum = (m, x, y, z, r, h) => stamp(tube, m, x, y, z, r, h, r);
-    function sheet(m, x, y, z, w, h, yaw = 0, pitch = 0) {
+    function sheet(m, x, y, z, w, h, yaw = 0, pitch = 0, shadowOpts = null) {
       const mesh = new T.Mesh(new T.PlaneGeometry(w, h), m);
       mesh.position.set(x, y, z);
       mesh.rotation.set(pitch, yaw, 0, 'YXZ');
+      if (shadowOpts) {
+        mesh.castShadow = Boolean(shadowOpts.cast);
+        mesh.receiveShadow = Boolean(shadowOpts.receive);
+      } else {
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+      }
       root.add(mesh);
       return mesh;
     }
-    const shine = paint(256, 256, c => glow(c, 128, 128, 128, '#ffb444ce'));
-    const halo = lit(white, { map: shine, transparent: true, blending: T.AdditiveBlending, depthWrite: false });
-    const shade = lit('#140707', { map: shine, transparent: true, depthWrite: false });
+    const shine = registerTex(paint(256, 256, c => glow(c, 128, 128, 128, '#ffb444ce')));
+    const halo = lit(white, { map: shine, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const contactBatch = G ? G.createContactShadowBatch({ opacity: 0.44, color: '#140707' }) : null;
+    const shade = contactBatch ? null : lit('#140707', { map: shine, transparent: true, depthWrite: false });
     function contact(x, z, w, h) {
-      sheet(shade, x, 0.005, z, w, h, 0, -pi / 2);
+      if (contactBatch) contactBatch.add(x, 0.005, z, w, h, 0, 'round');
+      else sheet(shade, x, 0.005, z, w, h, 0, -pi / 2);
     }
     function aura(x, y, z, r) {
-      const sprite = new T.Sprite(new T.SpriteMaterial({ map: shine, blending: T.AdditiveBlending, transparent: true, depthWrite: false }));
+      const sprite = new T.Sprite(new T.SpriteMaterial({ map: shine, blending: T.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
       sprite.position.set(x, y, z);
       sprite.scale.setScalar(r);
       root.add(sprite);
@@ -385,14 +594,15 @@
     }
 
     function windowMap(moon) {
-      return lit(white, { map: paint(512, 768, (c, w, h) => {
+      const map = registerTex(paint(512, 768, (c, w, h) => {
         c.scale(w / 768, h / 1024);
         sky(c, 768, 1024, moon ? 'moon' : 'stars');
-      }) });
+      }));
+      return lit(white, { map, toneMapped: false });
     }
-    const night = lit(white, { map: paint(1536, 1536, sky) });
-    sheet(floor, 0, 0, -0.5, 10.1, 11.1, 0, -pi / 2);
-    sheet(night, 0, 4.65, -0.42, 10.1, 11.15, 0, pi / 2);
+    const night = lit(white, { map: registerTex(paint(1536, 1536, sky)), toneMapped: false });
+    sheet(floor, 0, 0, -0.5, 10.1, 11.1, 0, -pi / 2, { cast: false, receive: true });
+    sheet(night, 0, 4.65, -0.42, 10.1, 11.15, 0, pi / 2, { cast: false, receive: false });
     for (let j = -4; j <= 4; j++) block(walnut, j * 1.2, 4.47, -0.42, 0.115, 0.3, 11.1);
     for (let j = -3; j <= 3; j++) {
       block(dark, 0, 4.51, j * 1.62 - 0.4, 10, 0.15, 0.12);
@@ -427,7 +637,7 @@
     block(plaster, 0, 2.3, 5.05, 10, 4.65, 0.1);
     for (const z of [-5.23, 4.8]) block(walnut, 0, 4.18, z, 10, 0.21, 0.24);
 
-    const rugMap = paint(1024, 1024, c => {
+    const rugMap = registerTex(paint(1024, 1024, c => {
       box(c, 0, 0, 1024, 1024, 0, '#b45339');
       for (const j of [16, 34, 110, 125]) box(c, j, j, 1024 - j * 2, 1024 - j * 2, 1, '#ffe5ae', 7);
       for (let k = 0; k < 4; k++) {
@@ -440,8 +650,18 @@
         c.rotate(pi / 2);
       }
       for (let y = 0; y < 1024; y += 4) path(c, '#3319112b', 1, 0, y, 1024, y);
+    }));
+    const rugMat = makeMat({
+      color: '#f2dfd2',
+      map: rugMap,
+      normalMap: cream.normalMap,
+      normalScale: new T.Vector2(0.45, 0.45),
+      roughness: 0.94,
+      sheen: 0.52,
+      sheenColor: '#d99a74',
+      sheenRoughness: 0.76
     });
-    sheet(solid(white, { map: rugMap, bumpMap: cream.map, bumpScale: 0.014, roughnessMap: cream.map }), 0, 0.008, 1, 4.8, 4.8, 0, -pi / 2);
+    sheet(rugMat, 0, 0.008, 1, 4.8, 4.8, 0, -pi / 2, { cast: false, receive: true });
 
     for (const [radius, material, z] of [[1.82, walnut, -4.92], [1.695, brass, -4.89], [1.58, stone, -4.84], [1.46, dark, -4.81], [1.34, gold, -4.8]]) {
       stamp(arch, material, 0, 2.24, z, radius, radius, 1);
@@ -487,7 +707,13 @@
     drum(brass, -3.65, 0.88, 4.2, 0.032, 1.7);
     lamp(-3.65, 1.73, 4.2, 0.29, false);
     contact(-3.65, 4.2, 1.2, 1.2);
-    const leaves = ['#155049', '#567e40', '#30724d', '#88a85b'].map(col => solid(col));
+    const leaves = ['#155049', '#567e40', '#30724d', '#88a85b'].map(col => makeMat({
+      color: col,
+      roughness: 0.58,
+      metalness: 0.02,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.45
+    }));
     function plant(x, z, height) {
       contact(x, z, height * 0.82, height * 0.52);
       const h = height;
@@ -552,6 +778,7 @@
     }
 
     function display(x, y, z, angle, width, height, map) {
+      registerTex(map);
       const a = Math.sin(angle);
       const b = Math.cos(angle);
       block(dark, x - a * 0.07, y, z - b * 0.07, width + 0.122, height + 0.122, 0.11, angle);
@@ -560,7 +787,7 @@
         block(gold, x, y + height / 2 + 0.076, z, width * 0.76, 0.025, 0.044, angle);
         sheet(halo, x - a * 0.15, y + height / 2 + 0.07, z - b * 0.15, width * 1.65, 0.97, angle);
       }
-      sheet(lit(white, { map }), x, y, z, width, height, angle);
+      sheet(lit(white, { map, toneMapped: false }), x, y, z, width, height, angle);
     }
     display(1.95, 1.52, -4.58, -0.244, 0.99, 1.16, paint(512, 600, walk));
     display(-4.82, 1.65, -2.05, pi / 2, 2.9, 1.75, paint(2048, 1236, controls));
@@ -568,48 +795,100 @@
     const status = paint(1536, 240, c => progress(c, {}));
     display(-4.79, 2.68, 0.9, pi / 2, 1.85, 0.29, status);
     block(brass, -4.872, 1.28, 0.9, 1.93, 2.455, 0.035, pi / 2);
-    const runner = paint(256, 1024, c => {
+    const runner = registerTex(paint(256, 1024, c => {
       box(c, 0, 0, 256, 1024, 0, '#733832');
       for (const x of [7, 21, 235, 249]) path(c, '#eaab69', 4, x, 0, x, 1024);
       for (let y = 0; y < 1024; y += 3) path(c, '#3319112b', 1, 0, y, 256, y);
+    }));
+    const runnerMat = makeMat({
+      color: white,
+      map: runner,
+      normalMap: cream.normalMap,
+      normalScale: new T.Vector2(0.4, 0.4),
+      roughness: 0.9,
+      sheen: 0.6,
+      sheenColor: '#f0ccb0',
+      sheenRoughness: 0.72
     });
-    sheet(solid(white, { map: runner, bumpMap: cream.map, bumpScale: 0.014 }), 0, 0.006, -3.1, 0.91, 3.6, 0, -pi / 2);
+    sheet(runnerMat, 0, 0.006, -3.1, 0.91, 3.6, 0, -pi / 2, { cast: false, receive: true });
     const guide = [];
-    const prints = paint(256, 256, c => {
+    const prints = registerTex(paint(256, 256, c => {
       glow(c, 128, 128, 127, '#ffb52eaf');
       c.shadowBlur = 17;
       c.shadowColor = '#ffae34';
       steps(c, 128, 128, 1.28, '#fff3aa');
-    });
-    const arrow = paint(256, 256, c => {
+    }));
+    const arrow = registerTex(paint(256, 256, c => {
       c.shadowBlur = 24;
       c.shadowColor = '#ffa722';
       path(c, '#ffeb92', 26, 48, 161, 128, 91, 208, 161);
-    });
+    }));
     for (let i = 0; i < 15; i++) {
       const map = i % 3 || i > 11 ? arrow : prints;
-      guide.push(sheet(lit(white, { map, transparent: true, depthWrite: false }), 0, 0.015, 1.31 - i * 0.397, 0.52, 0.52, 0, -pi / 2));
+      guide.push(sheet(lit(white, { map, transparent: true, depthWrite: false, toneMapped: false }), 0, 0.015, 1.31 - i * 0.397, 0.52, 0.52, 0, -pi / 2));
     }
 
+    if (contactBatch) contactBatch.build(root);
+
+    const noShadowMats = new Set([glass, lamps, gold]);
     for (const [geometry, set] of batches) {
       for (const [material, matrices] of set) {
         const mesh = new T.InstancedMesh(geometry, material, matrices.length);
         matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+        mesh.instanceMatrix.needsUpdate = true;
+        const casts = !noShadowMats.has(material);
+        mesh.castShadow = casts;
+        mesh.receiveShadow = casts;
         root.add(mesh);
       }
     }
+
+    if (G && ctrl) {
+      const lightDir = new T.Vector3(-4.5, 9.5, 3.2).normalize();
+      const up = new T.Vector3(0, 1, 0);
+      const beamSpecs = [
+        { pos: [-0.15, 2.35, -1.15], top: 0.62, bot: 1.35, len: 4.6, op: 0.095 },
+        { pos: [-1.55, 2.35, 0.75], top: 0.52, bot: 1.15, len: 4.6, op: 0.08 },
+        { pos: [1.55, 2.35, 0.95], top: 0.55, bot: 1.2, len: 4.6, op: 0.085 }
+      ];
+      for (const spec of beamSpecs) {
+        const geo = new T.CylinderGeometry(spec.top, spec.bot, spec.len, 24, 1, true);
+        const mat = G.createVolumetricBeamMaterial('#ffdeb0', spec.op);
+        const beam = new T.Mesh(geo, mat);
+        beam.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+        beam.quaternion.setFromUnitVectors(up, lightDir);
+        beam.castShadow = false;
+        beam.receiveShadow = false;
+        root.add(beam);
+        ctrl.registerVolumetric(beam, spec.op);
+      }
+    }
+
     const dust = new T.BufferGeometry();
     const points = [];
     for (let j = 0; j < 243; j++) points.push(random() * 9 - 4.5, random() * 4, random() * 9 - 4.5);
     dust.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-    const motes = new T.Points(dust, new T.PointsMaterial({ size: 0.029, color: amber, transparent: true, map: shine, depthWrite: false }));
+    const motes = new T.Points(dust, new T.PointsMaterial({
+      size: 0.032,
+      color: amber,
+      transparent: true,
+      opacity: 0.84,
+      map: shine,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      toneMapped: false
+    }));
     root.add(motes);
+    if (ctrl) ctrl.registerParticles(motes, 243);
     return { status, guide, motes };
   }
 
-  function setupButton(scene, button, signal) {
+  function setupButton(scene, button, signal, ctrl) {
     const map = paint(1024, 258, () => {});
-    const mesh = new T.Mesh(new T.PlaneGeometry(1.35, 0.34), new T.MeshBasicMaterial({ map, transparent: true }));
+    if (ctrl) ctrl.registerTexture(map);
+    const mesh = new T.Mesh(new T.PlaneGeometry(1.35, 0.34), new T.MeshBasicMaterial({ map, transparent: true, toneMapped: false }));
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
     button.setObject3D('mesh', mesh);
     const menu = scene.components['aw-menu'];
     const canvas = scene.canvas;
@@ -655,14 +934,55 @@
   AFRAME.registerComponent('welcome-lounge-world', {
     init() {
       const scene = this.el.sceneEl;
+      const G = window.AWorldsGraphics || null;
       this.abort = new AbortController();
       const { signal } = this.abort;
       this.state = { moved: false, jumped: false, menuOpened: false };
-      this.art = loft(this.el.object3D);
       scene.addEventListener('aw-menu-change', e => {
         if (e.detail.open) this.finish('menuOpened');
       }, { signal });
       const ready = () => {
+        const ctrl = G
+          ? (G.getController(scene) || G.attach(scene, { quality: 'ultra', toneMapping: 'agx', exposure: 1.06, envIntensity: 1.05 }))
+          : null;
+        this.ctrl = ctrl;
+        if (ctrl) {
+          ctrl.setEnvironment({
+            zenith: '#1a2146',
+            horizon: '#d68c5e',
+            nadir: '#2a1d17',
+            sunDir: [-4.5, 9.5, 3.2],
+            sunColor: '#ffe0b2',
+            sunPower: 38,
+            sunIntensity: 2.6,
+            intensity: 1.05,
+            probeIntensity: 0.62,
+            lights: [
+              { position: [0, 9, -0.5], scale: [6.5, 0.5, 7.5], color: '#5b79c9', intensity: 2.2 },
+              { position: [-4, 8, 3], scale: [3.2, 0.5, 3.2], color: '#ffe6bd', intensity: 3.6 },
+              { position: [-2.6, 3.2, -3.2], scale: [1.6, 1.2, 1.6], color: '#ffb563', intensity: 3.4 },
+              { position: [2.6, 3.2, -3.2], scale: [1.6, 1.2, 1.6], color: '#ffb563', intensity: 3.4 },
+              { position: [0, 3.2, 2.6], scale: [2.0, 1.2, 2.0], color: '#ffc878', intensity: 3.8 }
+            ]
+          });
+          ctrl.createShadowRig({
+            direction: [-4.5, 9.5, 3.2],
+            distance: 18,
+            color: '#ffddb8',
+            intensity: 1.65,
+            halfSize: 7.5,
+            near: 1,
+            far: 36,
+            bias: -0.0003,
+            normalBias: 0.022,
+            radius: 2.8,
+            anchor: [0, 0, -0.4]
+          });
+        }
+        this.art = loft(this.el.object3D, ctrl);
+        progress(this.art.status.image.getContext('2d'), this.state);
+        this.art.status.needsUpdate = true;
+
         const rig = scene.querySelector('#rig');
         this.rig = rig.object3D;
         const motion = rig.components['aw-controls'];
@@ -682,7 +1002,11 @@
         });
         scene.components['aw-portals'].validate = ({ x, y, z }) =>
           Math.abs(y) < 0.5 && Math.abs(x) <= 3.3 && z >= -3.1 && z <= 2.4 && Math.hypot(x, z - 2.5) >= 1.8;
-        setupButton(scene, scene.querySelector('#extension'), signal);
+        setupButton(scene, scene.querySelector('#extension'), signal, ctrl);
+        if (ctrl) {
+          ctrl.applyAll();
+          ctrl.refreshMirrors();
+        }
       };
       if (scene.hasLoaded) ready();
       else scene.addEventListener('loaded', ready, { once: true, signal });
@@ -690,6 +1014,7 @@
     finish(key) {
       if (this.state[key]) return;
       this.state[key] = true;
+      if (!this.art) return;
       progress(this.art.status.image.getContext('2d'), this.state);
       this.art.status.needsUpdate = true;
     },

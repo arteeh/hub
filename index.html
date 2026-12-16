@@ -18,11 +18,12 @@
 	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 	<script src="js/aw/controls.js?v=209755c"></script>
 	<script src="js/aw/avatar.js?v=209755c"></script>
+	<script src="js/aw/graphics.js?v=1"></script>
 	<script src="js/aw/orbit.js?v=209755c"></script>
 	<script src="js/aw/menu.js?v=209755c"></script>
 	<script src="js/aw/portals.js?v=209755c"></script>
 	<script src="js/aw/client.js?v=209755c"></script>
-	<script src="js/world.js?v=12"></script>
+	<script src="js/world.js?v=13"></script>
 	<meta name="presence-server" content="https://multiplayer.arteeh.com">
 	<script src="js/aw/presence.js?v=209755c" data-room="hub"></script>
 	<script src="js/aw/sharing.js?v=209755c"></script>
@@ -34,6 +35,7 @@
 <body>
 
 	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
+			 aw-graphics="quality: ultra; toneMapping: agx; exposure: 1.08; envIntensity: 1.25"
 			 loading-screen="dotsColor: #ff4fd8; backgroundColor: #05030c"
 			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
 
@@ -41,9 +43,9 @@
 		<a-entity aw-orbit-sky></a-entity>
 		<a-entity aw-orbit-planet></a-entity>
 
-		<a-entity light="type: ambient; color: #8a86c8; intensity: 0.9"></a-entity>
-		<a-entity light="type: directional; color: #cfe0ff; intensity: 1.6" position="-6 10 -4"></a-entity>
-		<a-entity light="type: point; color: #ff4fd8; intensity: 12; distance: 14" position="0 5.5 0"></a-entity>
+		<a-entity light="type: hemisphere; color: #7e8ad4; groundColor: #1c1030; intensity: 0.42"></a-entity>
+		<a-entity light="type: directional; color: #ffbe70; intensity: 0.42" position="-4 6 -14"></a-entity>
+		<a-entity light="type: point; color: #ff4fd8; intensity: 7.5; distance: 15" position="0 5.5 0"></a-entity>
 
 		<a-entity platform></a-entity>
 		<a-entity motes></a-entity>

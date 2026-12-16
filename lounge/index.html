@@ -18,10 +18,11 @@
 	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 	<script src="../js/aw/controls.js?v=209755c"></script>
 	<script src="../js/aw/avatar.js?v=209755c"></script>
+	<script src="../js/aw/graphics.js?v=1"></script>
 	<script src="../js/aw/menu.js?v=209755c"></script>
 	<script src="../js/aw/portals.js?v=209755c"></script>
 	<script src="../js/aw/client.js?v=209755c"></script>
-	<script src="world.js?v=1"></script>
+	<script src="world.js?v=2"></script>
 	<script src="../js/aw/sharing.js?v=209755c"></script>
 	<script src="../js/aw/identity.js?v=209755c"></script>
 </head>
@@ -29,16 +30,16 @@
 <body>
 
 	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
+			 aw-graphics="quality: ultra; toneMapping: agx; exposure: 1.06; envIntensity: 1.05"
 			 loading-screen="dotsColor: #f5b971; backgroundColor: #161110"
 			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-identity aw-sharing>
 
-		<a-entity light="type: hemisphere; color: #fff3ef; groundColor: #ebb99e; intensity: 1.26"></a-entity>
-		<a-entity light="type: directional; color: #ffdeba; intensity: 1.34" position="-4 8 3"></a-entity>
-		<a-entity light="type: directional; color: #89baff; intensity: 0.9" position="5 6 -6"></a-entity>
-		<a-entity light="type: point; color: #ffb264; intensity: 6; distance: 7" position="-2.6 3.2 -3.2"></a-entity>
-		<a-entity light="type: point; color: #ffb264; intensity: 6; distance: 7" position="2.6 3.2 -3.2"></a-entity>
-		<a-entity light="type: point; color: #ffc372; intensity: 8; distance: 9" position="0 3.2 2.6"></a-entity>
-		<a-entity light="type: point; color: #ffad58; intensity: 3; distance: 5" position="-3.6 1.65 4.1"></a-entity>
+		<a-entity light="type: hemisphere; color: #dfe9ff; groundColor: #8d5e43; intensity: 0.56"></a-entity>
+		<a-entity light="type: directional; color: #7eaef5; intensity: 0.42" position="5 6 -6"></a-entity>
+		<a-entity light="type: point; color: #ffb264; intensity: 3.4; distance: 7" position="-2.6 3.2 -3.2"></a-entity>
+		<a-entity light="type: point; color: #ffb264; intensity: 3.4; distance: 7" position="2.6 3.2 -3.2"></a-entity>
+		<a-entity light="type: point; color: #ffc372; intensity: 3.2; distance: 9" position="0 3.2 2.6"></a-entity>
+		<a-entity light="type: point; color: #ffad58; intensity: 2.2; distance: 5" position="-3.6 1.65 4.1"></a-entity>
 
 		<a-entity id="lounge" welcome-lounge-world></a-entity>
 		<a-entity position="0 0 -4.65" rotation="0 0 0"
