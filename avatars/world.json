@@ -1,8 +1,8 @@
 {
   "manifestVersion": "1.0",
-  "name": "Avatar Hub",
-  "description": "An open-air twilight plaza linking curated open-license avatar galleries for Web VR.",
-  "url": "https://arteeh.com/avatars/",
+  "name": "Town Square \u2014 Avatar Quarter",
+  "description": "Curated open-license avatar galleries integrated into the northern quarter of Town Square.",
+  "url": "https://arteeh.com/square/#avatars",
   "author": "arteeh",
   "icon": "/favicons/icon-192.png",
   "capabilities": [
@@ -31,6 +31,7 @@
     "directory",
     "cc0",
     "vrm",
-    "galleries"
+    "galleries",
+    "town-square"
   ]
 }

@@ -6,7 +6,7 @@ import rtc from 'open-easyrtc';
 import {Server} from 'socket.io';
 
 const allowed = new Map([
-  [process.env.HUB_ORIGIN || 'https://arteeh.com', new Set(['hub', 'avatars-hub', 'avatars-100avatars', 'avatars-vrmc', 'avatars-commons'])],
+  [process.env.HUB_ORIGIN || 'https://arteeh.com', new Set(['hub', 'town-square', 'avatars-hub', 'avatars-100avatars', 'avatars-vrmc', 'avatars-commons'])],
   [process.env.GREENHOUSE_ORIGIN || 'https://greenhouse.arteeh.com', new Set(['greenhouse'])]
 ]);
 const capacity = 40;
@@ -204,7 +204,7 @@ function createRoomPortalStore() {
 }
 
 const portalStore = createRoomPortalStore();
-const portals = new Set(['greenhouse', 'avatars', 'github', 'x', 'linkedin', 'ito', 'ki', 'hexwar']);
+const portals = new Set(['greenhouse', 'square', 'lounge', 'avatars', 'github', 'x', 'linkedin', 'ito', 'ki', 'hexwar']);
 const countsFile = process.env.COUNTS_FILE;
 let counts = {total: {}, days: {}};
 try {

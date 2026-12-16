@@ -1,5 +1,5 @@
 # hub
-[Visitor presence setup](presence/)
+[Welcome Lounge](https://arteeh.com/lounge/) · [Town Square & Avatar Quarter](https://arteeh.com/square/) · [Personal Hub](https://arteeh.com/) · [Visitor presence setup](presence/)
 
 ### Placing a static portal in an A-Frame scene
 

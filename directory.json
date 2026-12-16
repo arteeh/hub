@@ -4,14 +4,46 @@
   "description": "Independent starter directory curated by arteeh featuring the first live A-Worlds sites.",
   "curator": "arteeh",
   "homepage": "https://arteeh.com/",
-  "updatedAt": "2026-12-16T00:00:00Z",
+  "updatedAt": "2026-12-16T11:00:00Z",
   "sites": [
     {
       "manifestVersion": "1.0",
-      "name": "Hub",
-      "description": "arteeh's place on the web: a platform in orbit with portals to other places.",
-      "url": "https://arteeh.com/",
-      "manifestUrl": "https://arteeh.com/world.json",
+      "name": "Welcome Lounge",
+      "description": "Explore movement, menus and portals in a private skylit loft.",
+      "url": "https://arteeh.com/lounge/",
+      "manifestUrl": "https://arteeh.com/lounge/world.json",
+      "author": "arteeh",
+      "icon": "https://arteeh.com/favicons/icon-192.png",
+      "capabilities": [
+        "vr",
+        "desktop",
+        "mobile",
+        "controls",
+        "avatar",
+        "menu",
+        "portals",
+        "avatar-sharing",
+        "identity"
+      ],
+      "compatibility": {
+        "menu": "1.0",
+        "avatar": "1.0",
+        "portals": "1.0",
+        "controls": "1.0"
+      },
+      "tags": [
+        "lounge",
+        "tutorial",
+        "solo",
+        "welcome"
+      ]
+    },
+    {
+      "manifestVersion": "1.0",
+      "name": "Town Square",
+      "description": "An open-air twilight plaza linking A-Worlds destinations and an integrated Avatar Quarter with open-license galleries.",
+      "url": "https://arteeh.com/square/",
+      "manifestUrl": "https://arteeh.com/square/world.json",
       "author": "arteeh",
       "icon": "https://arteeh.com/favicons/icon-192.png",
       "capabilities": [
@@ -37,7 +69,11 @@
       },
       "tags": [
         "hub",
-        "orbit",
+        "town-square",
+        "social",
+        "avatars",
+        "cc0",
+        "vrm",
         "portals"
       ]
     },
@@ -78,10 +114,10 @@
     },
     {
       "manifestVersion": "1.0",
-      "name": "Avatar Hub",
-      "description": "An open-air twilight plaza linking curated open-license avatar galleries for Web VR.",
-      "url": "https://arteeh.com/avatars/",
-      "manifestUrl": "https://arteeh.com/avatars/world.json",
+      "name": "Hub",
+      "description": "arteeh's place on the web: a platform in orbit with portals to other places.",
+      "url": "https://arteeh.com/",
+      "manifestUrl": "https://arteeh.com/world.json",
       "author": "arteeh",
       "icon": "https://arteeh.com/favicons/icon-192.png",
       "capabilities": [
@@ -106,11 +142,9 @@
         "controls": "1.0"
       },
       "tags": [
-        "avatars",
-        "directory",
-        "cc0",
-        "vrm",
-        "galleries"
+        "hub",
+        "orbit",
+        "portals"
       ]
     }
   ]
