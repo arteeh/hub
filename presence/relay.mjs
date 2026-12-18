@@ -127,7 +127,7 @@ function createRoomPortalStore() {
       if (!Number.isFinite(rawTtlMs) || rawTtlMs <= 0) return null;
 
       const ttlMs = Math.min(MAX_PORTAL_TTL_MS, Math.max(MIN_PORTAL_TTL_MS, Math.floor(rawTtlMs)));
-      const owner = sanitizeShortText(rawPortal.owner, MAX_PORTAL_OWNER_LENGTH) || cleanOwnerId.slice(0, 12);
+      const owner = sanitizeShortText(rawPortal.owner, MAX_PORTAL_OWNER_LENGTH);
       const title = sanitizeShortText(rawPortal.title, MAX_PORTAL_TITLE_LENGTH) || new URL(url).hostname;
       const portalKey = `${cleanOwnerId}:${id}`;
       const createdAt = Number.isFinite(Number(rawPortal.createdAt)) ? Number(rawPortal.createdAt) : now;

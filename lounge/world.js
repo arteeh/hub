@@ -847,9 +847,9 @@
       const lightDir = new T.Vector3(-4.5, 9.5, 3.2).normalize();
       const up = new T.Vector3(0, 1, 0);
       const beamSpecs = [
-        { pos: [-0.15, 2.35, -1.15], top: 0.62, bot: 1.35, len: 4.6, op: 0.095 },
-        { pos: [-1.55, 2.35, 0.75], top: 0.52, bot: 1.15, len: 4.6, op: 0.08 },
-        { pos: [1.55, 2.35, 0.95], top: 0.55, bot: 1.2, len: 4.6, op: 0.085 }
+        { pos: [-0.15, 2.45, -1.15], top: 0.48, bot: 1.02, len: 4.5, op: 0.052 },
+        { pos: [-1.65, 2.45, 0.75], top: 0.42, bot: 0.88, len: 4.5, op: 0.044 },
+        { pos: [1.65, 2.45, 0.95], top: 0.44, bot: 0.92, len: 4.5, op: 0.046 }
       ];
       for (const spec of beamSpecs) {
         const geo = new T.CylinderGeometry(spec.top, spec.bot, spec.len, 24, 1, true);
