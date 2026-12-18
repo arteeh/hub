@@ -1,0 +1,19 @@
+{
+  "updated": "2026-12-18",
+  "sites": [
+    {
+      "url": "https://greenhouse.a-worlds.org/",
+      "color": "#3dffa8",
+      "preview": "../assets/portals/greenhouse.jpg?v=5",
+      "vr": "true",
+      "model": "auto"
+    },
+    {
+      "url": "https://arteeh.com/",
+      "color": "#d946ef",
+      "preview": "../avatars/previews/arteeh.jpg?v=2",
+      "vr": "true",
+      "model": "auto"
+    }
+  ]
+}

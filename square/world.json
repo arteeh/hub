@@ -1,7 +1,7 @@
 {
   "manifestVersion": "1.0",
   "name": "Town Square",
-  "description": "An open-air twilight plaza linking A-Worlds destinations and an integrated Avatar Quarter with open-license galleries.",
+  "description": "An open-air twilight plaza linking A-Worlds destinations with an integrated Avatar Quarter and a rotating Featured Sites pavilion.",
   "url": "https://square.a-worlds.org/",
   "author": "arteeh",
   "icon": "/favicons/icon-192.png",
@@ -31,6 +31,7 @@
     "town-square",
     "social",
     "avatars",
-    "portals"
+    "portals",
+    "featured"
   ]
 }

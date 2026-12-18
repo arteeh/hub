@@ -27,6 +27,10 @@ See [A-Worlds](https://github.com/arteeh/a-worlds/tree/master/libraries) for lib
 
 Accounts are optional. [Install the personal client](https://github.com/arteeh/a-worlds/tree/master/extension), create an account and enable Account access per site. Compare fingerprints and confirm requests in both toolbar popups before using friends-only delivery. This does not make the destination private.
 
+### Rotating Featured Sites in Town Square
+
+Edit `square/featured.json` to update the portals shown in Town Square's East **Featured Sites** pavilion (1 to 6 entries). Each entry takes a destination `url`, accent `color`, optional `preview` image path, `vr` flag, `model` mode, and optional `title` (omit `title` so the portal automatically reads the destination page's HTML `<title>`). The pavilion arranges active slots symmetrically across its outer arc and leaves unused bays decorative.
+
 ## Cloudflare Workers
 
 Connect this repository to Workers Builds on master. Each Worker uses its own root directory `workers/<site>`, name `aw-<site>`, blank build command and default `npx wrangler deploy`. Watch the full repository because the published sites share browser scripts, previews and directory metadata. Wrangler invokes the Node packaging script; it copies only public assets and normalizes paths for standalone hosts. No bundler or framework is needed. Run `node workers/publish.mjs` to stage all static sites locally. Each output is in its ignored `public/` directory. Serve one with `npx wrangler dev` from its Worker root.

@@ -43,13 +43,13 @@
 
 		<a-entity id="lounge" welcome-lounge-world></a-entity>
 		<a-entity position="0 0 -4.65" rotation="0 0 0"
-			aw-portal="url: https://square.a-worlds.org/; title: Town Square; subtitle: Public Plaza &amp; Avatars; color: #ffb86c; preview: ../avatars/previews/square.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://square.a-worlds.org/; color: #ffb86c; preview: ../avatars/previews/square.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
 		<a-entity position="-4.82 1.28 0.9" rotation="0 90 0"
 			aw-mirror="width: 1.75; height: 2.3; frame: true; frameColor: #2a211b; frameWidth: 0.06; tint: #fffaf2"></a-entity>
 		<a-entity id="extension" class="aw-hit" position="4.78 0.54 -0.8" rotation="0 -90 0"></a-entity>
 
 		<a-entity id="rig" aw-person position="0 0 2.5" aw-controls="bounds: box; boundsMin: -4.2 0 -5.65; boundsMax: 4.2 0 3.7" aw-avatar>
-			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
+			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
 			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
 			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
 		</a-entity>

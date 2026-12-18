@@ -79,12 +79,12 @@
 			aw-mirror="width: 2.6; height: 2.75; frame: true; frameColor: #162038; frameWidth: 0.08; tint: #eef6ff"></a-entity>
 
 		<a-entity position="-2.4 0 12.0" rotation="0 180 0"
-			aw-portal="url: https://square.a-worlds.org/#avatars; title: Town Square; subtitle: Avatar Quarter; color: #00e5ff; preview: ../previews/square-avatars.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://square.a-worlds.org/#avatars; color: #00e5ff; preview: ../previews/square-avatars.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
 		<a-entity position="2.4 0 12.0" rotation="0 180 0"
-			aw-portal="url: https://www.polygonalmind.com/; title: Polygonal Mind; subtitle: polygonalmind.com; color: #ff4fd8; preview: ../previews/polygonalmind.jpg; vr: false; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://www.polygonalmind.com/; title: Polygonal Mind; color: #ff4fd8; preview: ../previews/polygonalmind.jpg; vr: false; model: procedural; size: 1"></a-entity>
 
 		<a-entity id="rig" aw-person position="0 0 9.6" aw-controls="bounds: box; boundsMin: -3.5 0 -13.2; boundsMax: 3.5 0 12.9" aw-avatar>
-			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
+			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
 			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
 			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
 		</a-entity>

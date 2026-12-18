@@ -3,13 +3,14 @@ const THREE = AFRAME.THREE;
 const RADIUS = 10;
 
 const PORTALS = [
-  { id: "greenhouse", url: "https://greenhouse.a-worlds.org/", title: "Greenhouse", sub: "greenhouse.a-worlds.org", color: "#3dffa8", preview: "assets/portals/greenhouse.jpg?v=5", angle: 0, vr: "true" },
-  { id: "github", url: "https://github.com/arteeh", title: "GitHub", sub: "@arteeh", color: "#a78bfa", preview: "assets/portals/github.jpg?v=5", angle: -54, vr: "false" },
-  { id: "x", url: "https://x.com/arteehlive", title: "X", sub: "@arteehlive", color: "#dfe6ee", preview: "assets/portals/x.jpg?v=5", angle: -84, vr: "false" },
-  { id: "linkedin", url: "https://www.linkedin.com/in/arteeh", title: "LinkedIn", sub: "Maarten de Jong", color: "#3b9bff", preview: "assets/portals/linkedin.jpg?v=5", angle: -114, vr: "false" },
-  { id: "ito", url: "https://github.com/arteeh/ito", title: "Ito", sub: "immersive teleoperation", color: "#ff8a3d", preview: "assets/portals/ito.jpg?v=5", angle: 54, vr: "false" },
-  { id: "ki", url: "https://github.com/arteeh/ki", title: "Ki", sub: "the agent with one endless chat", color: "#ff4fd8", preview: "assets/portals/ki.jpg?v=5", angle: 84, vr: "false" },
-  { id: "hexwar", url: "https://github.com/arteeh/hexwar", title: "Hexwar", sub: "a hex strategy game", color: "#ff3b5c", preview: "assets/portals/hexwar.jpg?v=5", angle: 114, vr: "false" },
+  { id: "greenhouse", url: "https://greenhouse.a-worlds.org/", title: "Greenhouse", color: "#3dffa8", preview: "assets/portals/greenhouse.jpg?v=5", angle: -16, vr: "true", model: "auto" },
+  { id: "aworlds", url: "https://lounge.a-worlds.org/", title: "A-Worlds", color: "#f59e0b", preview: "assets/portals/lounge.jpg?v=1", angle: 16, vr: "true", model: "procedural" },
+  { id: "github", url: "https://github.com/arteeh", title: "GitHub", color: "#a78bfa", preview: "assets/portals/github.jpg?v=5", angle: -58, vr: "false" },
+  { id: "x", url: "https://x.com/arteehlive", title: "X", color: "#dfe6ee", preview: "assets/portals/x.jpg?v=5", angle: -86, vr: "false" },
+  { id: "linkedin", url: "https://www.linkedin.com/in/arteeh", title: "LinkedIn", color: "#3b9bff", preview: "assets/portals/linkedin.jpg?v=5", angle: -114, vr: "false" },
+  { id: "ito", url: "https://github.com/arteeh/ito", title: "Ito", color: "#ff8a3d", preview: "assets/portals/ito.jpg?v=5", angle: 58, vr: "false" },
+  { id: "ki", url: "https://github.com/arteeh/ki", title: "Ki", color: "#ff4fd8", preview: "assets/portals/ki.jpg?v=5", angle: 86, vr: "false" },
+  { id: "hexwar", url: "https://github.com/arteeh/hexwar", title: "Hexwar", color: "#ff3b5c", preview: "assets/portals/hexwar.jpg?v=5", angle: 114, vr: "false" },
 ];
 
 const rgb = (hex) => {
@@ -406,6 +407,9 @@ AFRAME.registerComponent("platform", {
     }
     this.rocks.instanceMatrix.needsUpdate = true;
     g.add(this.rocks);
+    if (ctrl && typeof ctrl.registerDynamicShadowCaster === "function") {
+      ctrl.registerDynamicShadowCaster(this.rocks);
+    }
     if (ctrl) ctrl.applyAll();
     this.ready = true;
   },
@@ -561,17 +565,17 @@ AFRAME.registerComponent("world", {
       const el = document.createElement("a-entity");
       el.setAttribute("position", `${x} 0 ${z}`);
       el.setAttribute("rotation", `0 ${-p.angle} 0`);
-      el.setAttribute("aw-portal", {
+      const cfg = {
         name: p.id,
         url: p.url,
-        title: p.title,
-        subtitle: p.sub,
         color: p.color,
         preview: p.preview || "",
         size: 1.05,
         vr: p.vr,
         model: p.model || "auto",
-      });
+      };
+      if (p.title) cfg.title = p.title;
+      el.setAttribute("aw-portal", cfg);
       holder.appendChild(el);
     }
 
@@ -591,8 +595,8 @@ AFRAME.registerComponent("world", {
       });
       holder.appendChild(e);
     };
-    sign("SOCIALS", -84);
-    sign("PROJECTS", 84);
+    sign("SOCIALS", -86);
+    sign("PROJECTS", 86);
   },
   tick(t) {
     if (!this.ctrl || t - this._portalCheckAt < 350) return;

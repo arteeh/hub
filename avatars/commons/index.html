@@ -66,10 +66,10 @@
 			aw-mirror="width: 1.9; height: 2.3; frame: true; frameColor: #362e26; frameWidth: 0.07; tint: #fffdf8"></a-entity>
 
 		<a-entity position="0 0 7.6" rotation="0 180 0"
-			aw-portal="url: https://square.a-worlds.org/#avatars; title: Town Square; subtitle: Avatar Quarter; color: #6ee7b7; preview: ../previews/square-avatars.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://square.a-worlds.org/#avatars; color: #6ee7b7; preview: ../previews/square-avatars.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
 
 		<a-entity id="rig" aw-person position="0 0 5.1" aw-controls="bounds: box; boundsMin: -6.4 0 -6.4; boundsMax: 6.4 0 8.4" aw-avatar>
-			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
+			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
 			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
 			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
 		</a-entity>

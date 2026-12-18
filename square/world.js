@@ -12,15 +12,22 @@
   const SEAM_Z = -12.8;
   const FOUNTAIN_COLLIDE_R = 3.15;
 
+  const FEATURED_SEAM_X = 12.8;
+  const FEATURED_CENTER_X = 20.8;
+  const FEATURED_RADIUS = 10.8;
+  const WALK_FEATURED_RADIUS = 9.9;
+  const FEATURED_PROM_X_MIN = 10.0;
+  const FEATURED_PROM_X_MAX = 16.6;
+  const FEATURED_PORTAL_RADIUS = 8.4;
+
   const MAIN_SPAWN = { x: 0, z: 8.4 };
   const AVATAR_SPAWN = { x: 0, z: -17.0 };
+  const FEATURED_SPAWN = { x: 17.0, z: 0 };
   const MIRROR_POS = { x: 6.1, z: -17.2 };
 
   const SUN_DIR = [-14, 15, 9];
 
   const MAIN_PORTALS = [
-    { x: -12.2, z: 0, rotDeg: 90, color: '#3dffa8' },
-    { x: 12.2, z: 0, rotDeg: -90, color: '#d946ef' },
     { x: 0, z: 12.2, rotDeg: 180, color: '#f59e0b' }
   ];
 
@@ -31,7 +38,25 @@
     { x: -8.27, z: -19.34, rotDeg: 100, color: '#cbd5e1' }
   ];
 
+  const DEFAULT_FEATURED_SITES = [
+    {
+      url: 'https://greenhouse.a-worlds.org/',
+      color: '#3dffa8',
+      preview: '../assets/portals/greenhouse.jpg?v=5',
+      vr: 'true',
+      model: 'auto'
+    },
+    {
+      url: 'https://arteeh.com/',
+      color: '#d946ef',
+      preview: '../avatars/previews/arteeh.jpg?v=2',
+      vr: 'true',
+      model: 'auto'
+    }
+  ];
+
   const ALL_STATIC_PORTALS = MAIN_PORTALS.concat(AVATAR_PORTALS);
+  let activeFeaturedPortals = [];
 
   const CAST_RECV = { castShadow: true, receiveShadow: true };
   const NO_SHADOW = { castShadow: false, receiveShadow: false };
@@ -353,6 +378,18 @@
     return tex;
   }
 
+  function assignDiscUvs(geo, radius) {
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i += 1) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      uv.setXY(i, x / (radius * 2) + 0.5, y / (radius * 2) + 0.5);
+    }
+    uv.needsUpdate = true;
+    return geo;
+  }
+
   function createClippedDiscGeometry(radius, cutY, keepBelowCut) {
     const shape = new THREE.Shape();
     const a = Math.asin(clamp(cutY / radius, -0.999, 0.999));
@@ -366,17 +403,26 @@
       shape.absarc(0, 0, radius, start, end, false);
     }
     shape.closePath();
+    return assignDiscUvs(new THREE.ShapeGeometry(shape, 96), radius);
+  }
 
-    const geo = new THREE.ShapeGeometry(shape, 96);
-    const pos = geo.attributes.position;
-    const uv = geo.attributes.uv;
-    for (let i = 0; i < pos.count; i += 1) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      uv.setXY(i, x / (radius * 2) + 0.5, y / (radius * 2) + 0.5);
-    }
-    uv.needsUpdate = true;
-    return geo;
+  function createMultiClippedDiscGeometry(radius, cutTopY, cutRightX) {
+    const shape = new THREE.Shape();
+    const aN = Math.asin(clamp(cutTopY / radius, -0.999, 0.999));
+    const aE = Math.acos(clamp(cutRightX / radius, -0.999, 0.999));
+    shape.absarc(0, 0, radius, aE, aN, false);
+    shape.lineTo(-Math.cos(aN) * radius, cutTopY);
+    shape.absarc(0, 0, radius, Math.PI - aN, Math.PI * 2 - aE, false);
+    shape.closePath();
+    return assignDiscUvs(new THREE.ShapeGeometry(shape, 96), radius);
+  }
+
+  function createEastClippedDiscGeometry(radius, cutLeftX) {
+    const shape = new THREE.Shape();
+    const a = Math.acos(clamp(cutLeftX / radius, -0.999, 0.999));
+    shape.absarc(0, 0, radius, -a, a, false);
+    shape.closePath();
+    return assignDiscUvs(new THREE.ShapeGeometry(shape, 96), radius);
   }
 
   function createArchBackGeometry(width, springY, archHeight) {
@@ -405,8 +451,106 @@
     return tex;
   }
 
+  function periodicHash(ix, iy, period, seed) {
+    const x = ((ix % period) + period) % period;
+    const y = ((iy % period) + period) % period;
+    return seededHash(x * 127.1 + y * 311.7 + seed * 74.7);
+  }
+
+  function periodicNoise(u, v, period, seed) {
+    const fx = u * period;
+    const fy = v * period;
+    const x0 = Math.floor(fx);
+    const y0 = Math.floor(fy);
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const sx = tx * tx * (3 - 2 * tx);
+    const sy = ty * ty * (3 - 2 * ty);
+    const n00 = periodicHash(x0, y0, period, seed);
+    const n10 = periodicHash(x0 + 1, y0, period, seed);
+    const n01 = periodicHash(x0, y0 + 1, period, seed);
+    const n11 = periodicHash(x0 + 1, y0 + 1, period, seed);
+    const nx0 = n00 + (n10 - n00) * sx;
+    const nx1 = n01 + (n11 - n01) * sx;
+    return nx0 + (nx1 - nx0) * sy;
+  }
+
+  function createStoneDetailTextures(G, variant) {
+    const size = 256;
+    const dataCanvas = document.createElement('canvas');
+    const heightCanvas = document.createElement('canvas');
+    dataCanvas.width = heightCanvas.width = size;
+    dataCanvas.height = heightCanvas.height = size;
+    const dCtx = dataCanvas.getContext('2d');
+    const hCtx = heightCanvas.getContext('2d');
+    const dImg = dCtx.createImageData(size, size);
+    const hImg = hCtx.createImageData(size, size);
+    const dd = dImg.data;
+    const hd = hImg.data;
+    const isMarble = variant === 'marble';
+    const isFeatured = variant === 'featured';
+    const seedBase = isMarble ? 31 : isFeatured ? 73 : 11;
+
+    for (let y = 0; y < size; y += 1) {
+      const v = y / size;
+      for (let x = 0; x < size; x += 1) {
+        const u = x / size;
+        const o1 = periodicNoise(u, v, 8, seedBase) - 0.5;
+        const o2 = periodicNoise(u, v, 16, seedBase + 5) - 0.5;
+        const o3 = periodicNoise(u, v, 32, seedBase + 13) - 0.5;
+        const o4 = periodicNoise(u, v, 64, seedBase + 23) - 0.5;
+        const o5 = periodicNoise(u, v, 128, seedBase + 41) - 0.5;
+        const pitRaw = periodicNoise(u, v, 48, seedBase + 59);
+        const pit = pitRaw < 0.16 ? (pitRaw - 0.16) * 2.4 : 0;
+
+        let grain;
+        let microH;
+        let roughMod;
+        if (isMarble) {
+          const vein = Math.sin((u * 4 + v * 2 + o1 * 1.4 + o2 * 0.6) * Math.PI * 2);
+          const veinMask = Math.pow(Math.max(0, 1 - Math.abs(vein) * 5.5), 2);
+          grain = o1 * 0.24 + o2 * 0.18 + o3 * 0.16 + o4 * 0.14 + o5 * 0.12 + veinMask * 0.18;
+          microH = o2 * 0.22 + o3 * 0.28 + o4 * 0.28 + o5 * 0.22 + pit * 0.2;
+          roughMod = o1 * 0.25 + o3 * 0.25 + o4 * 0.25 - veinMask * 0.2;
+        } else if (isFeatured) {
+          const sparkle = periodicNoise(u, v, 96, seedBase + 71) > 0.86 ? 0.18 : 0;
+          grain = o1 * 0.28 + o2 * 0.26 + o3 * 0.24 + o4 * 0.22 + o5 * 0.18 + pit * 0.35 + sparkle;
+          microH = o1 * 0.18 + o2 * 0.28 + o3 * 0.32 + o4 * 0.3 + o5 * 0.24 + pit * 0.45;
+          roughMod = o2 * 0.3 + o3 * 0.28 + o4 * 0.25 - sparkle * 0.8;
+        } else {
+          grain = o1 * 0.3 + o2 * 0.32 + o3 * 0.3 + o4 * 0.28 + o5 * 0.22 + pit * 0.55;
+          microH = o1 * 0.16 + o2 * 0.28 + o3 * 0.36 + o4 * 0.34 + o5 * 0.26 + pit * 0.65;
+          roughMod = o2 * 0.34 + o3 * 0.3 + o4 * 0.28 - pit * 0.35;
+        }
+
+        const rVal = clamp(Math.round(128 + grain * 135), 24, 232);
+        const gVal = clamp(Math.round(128 + roughMod * 125), 24, 232);
+        const hVal = clamp(Math.round(128 + microH * 140), 16, 240);
+        const idx = (y * size + x) * 4;
+        dd[idx] = rVal;
+        dd[idx + 1] = gVal;
+        dd[idx + 2] = hVal;
+        dd[idx + 3] = 255;
+        hd[idx] = hVal;
+        hd[idx + 1] = hVal;
+        hd[idx + 2] = hVal;
+        hd[idx + 3] = 255;
+      }
+    }
+
+    dCtx.putImageData(dImg, 0, 0);
+    hCtx.putImageData(hImg, 0, 0);
+
+    const map = new THREE.CanvasTexture(dataCanvas);
+    map.colorSpace = THREE.NoColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.needsUpdate = true;
+    const normalMap = G.createNormalMapFromCanvas(heightCanvas, isMarble ? 1.5 : isFeatured ? 1.9 : 2.35);
+    return { map, normalMap };
+  }
+
   function createCobblestoneTextures(G) {
-    const size = 1536;
+    const size = 2048;
     const scale = size / 1024;
     const aC = document.createElement('canvas');
     const bC = document.createElement('canvas');
@@ -418,11 +562,11 @@
     const rCtx = rC.getContext('2d');
     const half = size * 0.5;
 
-    aCtx.fillStyle = '#3f3833';
+    aCtx.fillStyle = '#2e2824';
     aCtx.fillRect(0, 0, size, size);
-    bCtx.fillStyle = '#383838';
+    bCtx.fillStyle = '#282828';
     bCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#e0e0e0';
+    rCtx.fillStyle = '#e6e6e6';
     rCtx.fillRect(0, 0, size, size);
 
     const ringCount = 36;
@@ -444,13 +588,20 @@
         const cool = seededHash(ri * 19 + s * 83 + 7);
         const gap = 0.0032 * (340 * scale / Math.max(120 * scale, midR));
 
-        const baseR = 116 + Math.round((h - 0.5) * 26 + (warm - 0.5) * 14 - (cool - 0.5) * 8);
-        const baseG = 107 + Math.round((h - 0.5) * 24 + (warm - 0.5) * 8);
-        const baseB = 99 + Math.round((h - 0.5) * 22 - (warm - 0.5) * 6 + (cool - 0.5) * 10);
+        const baseR = 116 + Math.round((h - 0.5) * 32 + (warm - 0.5) * 18 - (cool - 0.5) * 10);
+        const baseG = 107 + Math.round((h - 0.5) * 28 + (warm - 0.5) * 10);
+        const baseB = 99 + Math.round((h - 0.5) * 26 - (warm - 0.5) * 8 + (cool - 0.5) * 12);
 
         aCtx.beginPath();
-        aCtx.arc(half, half, r1 - 1.2 * scale, a0 + gap, a1 - gap);
-        aCtx.arc(half, half, r0 + 1.2 * scale, a1 - gap, a0 + gap, true);
+        aCtx.arc(half, half, r1 - 1.15 * scale, a0 + gap, a1 - gap);
+        aCtx.arc(half, half, r0 + 1.15 * scale, a1 - gap, a0 + gap, true);
+        aCtx.closePath();
+        aCtx.fillStyle = `rgb(${clamp(baseR - 14, 0, 255)},${clamp(baseG - 14, 0, 255)},${clamp(baseB - 14, 0, 255)})`;
+        aCtx.fill();
+
+        aCtx.beginPath();
+        aCtx.arc(half, half, r1 - 2.1 * scale, a0 + gap * 1.35, a1 - gap * 1.35);
+        aCtx.arc(half, half, r0 + 2.1 * scale, a1 - gap * 1.35, a0 + gap * 1.35, true);
         aCtx.closePath();
         aCtx.fillStyle = `rgb(${baseR},${baseG},${baseB})`;
         aCtx.fill();
@@ -582,14 +733,14 @@
 
     const map = new THREE.CanvasTexture(aC);
     map.colorSpace = THREE.SRGBColorSpace;
-    const normalMap = G.createNormalMapFromCanvas(bC, 1.85);
+    const normalMap = G.createNormalMapFromCanvas(bC, 2.25);
     const heightMap = makeHeightTexture(bC, true);
     const roughnessMap = new THREE.CanvasTexture(rC);
     return { map, normalMap, heightMap, roughnessMap };
   }
 
   function createMarbleTextures(G) {
-    const size = 1536;
+    const size = 2048;
     const scale = size / 1024;
     const aC = document.createElement('canvas');
     const bC = document.createElement('canvas');
@@ -869,7 +1020,162 @@
     return { map, normalMap };
   }
 
-  function createThresholdTexture(G) {
+  function createFeaturedFloorTextures(G) {
+    const size = 2048;
+    const scale = size / 1024;
+    const aC = document.createElement('canvas');
+    const bC = document.createElement('canvas');
+    const rC = document.createElement('canvas');
+    aC.width = bC.width = rC.width = size;
+    aC.height = bC.height = rC.height = size;
+    const aCtx = aC.getContext('2d');
+    const bCtx = bC.getContext('2d');
+    const rCtx = rC.getContext('2d');
+    const half = size * 0.5;
+
+    const grad = aCtx.createRadialGradient(half, half, 26 * scale, half, half, half);
+    grad.addColorStop(0, '#463d47');
+    grad.addColorStop(0.52, '#312c38');
+    grad.addColorStop(1, '#211e2a');
+    aCtx.fillStyle = grad;
+    aCtx.fillRect(0, 0, size, size);
+    bCtx.fillStyle = '#2e2e2e';
+    bCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = '#969696';
+    rCtx.fillRect(0, 0, size, size);
+
+    const rings = [74, 168, 272, 382, 488];
+    bCtx.beginPath();
+    bCtx.arc(half, half, 71 * scale, 0, Math.PI * 2);
+    bCtx.fillStyle = '#c8c8c8';
+    bCtx.fill();
+
+    for (let ri = 0; ri < rings.length - 1; ri += 1) {
+      const r0 = rings[ri] * scale;
+      const r1 = rings[ri + 1] * scale;
+      const segs = ri === 0 ? 12 : 24;
+      for (let s = 0; s < segs; s += 1) {
+        const a0 = (s / segs) * Math.PI * 2;
+        const a1 = ((s + 1) / segs) * Math.PI * 2;
+        const v = seededHash(ri * 107 + s * 23 + 5);
+        const w = seededHash(ri * 41 + s * 67 + 9);
+        const d = Math.round((v - 0.5) * 20);
+        const warmShift = Math.round((w - 0.5) * 14);
+
+        aCtx.beginPath();
+        aCtx.arc(half, half, r1 - 2.0 * scale, a0 + 0.0036, a1 - 0.0036);
+        aCtx.arc(half, half, r0 + 2.0 * scale, a1 - 0.0036, a0 + 0.0036, true);
+        aCtx.closePath();
+        aCtx.fillStyle = `rgb(${clamp(62 + d + warmShift, 24, 140)},${clamp(56 + d + Math.round(warmShift * 0.4), 22, 130)},${clamp(70 + d - Math.round(warmShift * 0.4), 28, 145)})`;
+        aCtx.fill();
+
+        const bv = 172 + Math.round((v - 0.5) * 24);
+        bCtx.beginPath();
+        bCtx.arc(half, half, r1 - 2.2 * scale, a0 + 0.004, a1 - 0.004);
+        bCtx.arc(half, half, r0 + 2.2 * scale, a1 - 0.004, a0 + 0.004, true);
+        bCtx.closePath();
+        bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+        bCtx.fill();
+
+        const rv = 84 + Math.round((v - 0.5) * 34);
+        rCtx.beginPath();
+        rCtx.arc(half, half, r1 - 2.0 * scale, a0 + 0.0036, a1 - 0.0036);
+        rCtx.arc(half, half, r0 + 2.0 * scale, a1 - 0.0036, a0 + 0.0036, true);
+        rCtx.closePath();
+        rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+        rCtx.fill();
+      }
+    }
+
+    for (let i = 0; i < 64; i += 1) {
+      aCtx.beginPath();
+      let x = seededHash(i * 23.7 + 1) * size;
+      let y = seededHash(i * 47.3 + 2) * size;
+      aCtx.moveTo(x, y);
+      for (let step = 0; step < 8; step += 1) {
+        x += (seededHash(i * 17 + step * 9.3) - 0.5) * 86 * scale;
+        y += (seededHash(i * 29 + step * 13.1) - 0.5) * 86 * scale;
+        aCtx.lineTo(x, y);
+      }
+      aCtx.strokeStyle = i % 3 === 0 ? 'rgba(110,245,190,0.08)' : 'rgba(240,198,130,0.09)';
+      aCtx.lineWidth = 1.4 * scale;
+      aCtx.stroke();
+    }
+
+    for (let i = 0; i < rings.length; i += 1) {
+      const rad = rings[i] * scale;
+      aCtx.beginPath();
+      aCtx.arc(half, half, rad, 0, Math.PI * 2);
+      aCtx.strokeStyle = i % 2 === 0 ? 'rgba(232,190,118,0.80)' : 'rgba(92,238,180,0.48)';
+      aCtx.lineWidth = (i === 0 || i === 3 ? 4.2 : 2.6) * scale;
+      aCtx.stroke();
+
+      rCtx.beginPath();
+      rCtx.arc(half, half, rad, 0, Math.PI * 2);
+      rCtx.strokeStyle = '#2c2c2c';
+      rCtx.lineWidth = 5 * scale;
+      rCtx.stroke();
+
+      bCtx.beginPath();
+      bCtx.arc(half, half, rad, 0, Math.PI * 2);
+      bCtx.strokeStyle = '#cecece';
+      bCtx.lineWidth = 3.2 * scale;
+      bCtx.stroke();
+    }
+
+    const spokeAngles = [
+      0,
+      Math.PI,
+      THREE.MathUtils.degToRad(-20),
+      THREE.MathUtils.degToRad(20),
+      THREE.MathUtils.degToRad(-52),
+      THREE.MathUtils.degToRad(52)
+    ];
+    for (let i = 0; i < spokeAngles.length; i += 1) {
+      const a = spokeAngles[i];
+      aCtx.beginPath();
+      aCtx.moveTo(half + Math.cos(a) * 74 * scale, half + Math.sin(a) * 74 * scale);
+      aCtx.lineTo(half + Math.cos(a) * 488 * scale, half + Math.sin(a) * 488 * scale);
+      aCtx.strokeStyle = 'rgba(92,238,180,0.44)';
+      aCtx.lineWidth = 3.2 * scale;
+      aCtx.stroke();
+
+      aCtx.beginPath();
+      aCtx.moveTo(half + Math.cos(a) * 74 * scale, half + Math.sin(a) * 74 * scale);
+      aCtx.lineTo(half + Math.cos(a) * 488 * scale, half + Math.sin(a) * 488 * scale);
+      aCtx.strokeStyle = 'rgba(232,190,118,0.74)';
+      aCtx.lineWidth = 1.5 * scale;
+      aCtx.stroke();
+
+      bCtx.beginPath();
+      bCtx.moveTo(half + Math.cos(a) * 74 * scale, half + Math.sin(a) * 74 * scale);
+      bCtx.lineTo(half + Math.cos(a) * 488 * scale, half + Math.sin(a) * 488 * scale);
+      bCtx.strokeStyle = '#c8c8c8';
+      bCtx.lineWidth = 2.6 * scale;
+      bCtx.stroke();
+    }
+
+    for (let k = 0; k < 8; k += 1) {
+      const a = (k / 8) * Math.PI * 2;
+      const tipR = (k % 2 === 0 ? 156 : 122) * scale;
+      aCtx.beginPath();
+      aCtx.moveTo(half + Math.cos(a - 0.16) * 74 * scale, half + Math.sin(a - 0.16) * 74 * scale);
+      aCtx.lineTo(half + Math.cos(a) * tipR, half + Math.sin(a) * tipR);
+      aCtx.lineTo(half + Math.cos(a + 0.16) * 74 * scale, half + Math.sin(a + 0.16) * 74 * scale);
+      aCtx.closePath();
+      aCtx.fillStyle = k % 2 === 0 ? 'rgba(232,190,118,0.28)' : 'rgba(92,238,180,0.18)';
+      aCtx.fill();
+    }
+
+    const map = new THREE.CanvasTexture(aC);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const normalMap = G.createNormalMapFromCanvas(bC, 2.2);
+    const heightMap = makeHeightTexture(bC, true);
+    const roughnessMap = new THREE.CanvasTexture(rC);
+    return { map, normalMap, heightMap, roughnessMap };
+  }
+
+  function createThresholdTexture(G, accentRgba) {
     const w = 1024;
     const h = 256;
     const aC = document.createElement('canvas');
@@ -909,7 +1215,7 @@
     aCtx.fillStyle = '#d4ae6a';
     aCtx.fillRect(0, 8, w, 8);
     aCtx.fillRect(0, h - 16, w, 8);
-    aCtx.fillStyle = 'rgba(110,232,255,0.45)';
+    aCtx.fillStyle = accentRgba || 'rgba(110,232,255,0.45)';
     aCtx.fillRect(0, 20, w, 3);
     aCtx.fillRect(0, h - 23, w, 3);
 
@@ -955,7 +1261,8 @@
     ctx.fillRect(300, 310, 1448, 5);
 
     ctx.fillStyle = '#f8f4ec';
-    ctx.font = '700 132px system-ui, -apple-system, "Segoe UI", sans-serif';
+    const fontPx = text.length > 22 ? 104 : 132;
+    ctx.font = `700 ${fontPx}px system-ui, -apple-system, "Segoe UI", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = accentHex;
@@ -1432,27 +1739,40 @@
     const group = new THREE.Group();
     const cobble = createCobblestoneTextures(G);
     const marble = createMarbleTextures(G);
-    const threshTex = createThresholdTexture(G);
+    const featuredFloor = createFeaturedFloorTextures(G);
+    const cobbleDetail = createStoneDetailTextures(G, 'cobble');
+    const marbleDetail = createStoneDetailTextures(G, 'marble');
+    const featuredDetail = createStoneDetailTextures(G, 'featured');
+    const threshTex = createThresholdTexture(G, 'rgba(110,232,255,0.45)');
+    const eastThreshTex = createThresholdTexture(G, 'rgba(92,238,180,0.48)');
 
     const mainFloorMat = ctrl.createMaterial({
       map: cobble.map,
       normalMap: cobble.normalMap,
-      normalScale: new THREE.Vector2(0.75, 0.75),
+      normalScale: new THREE.Vector2(0.88, 0.88),
       roughnessMap: cobble.roughnessMap,
-      roughness: 0.80,
+      roughness: 0.78,
       metalness: 0.12,
-      clearcoat: 0.24,
-      clearcoatRoughness: 0.44,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.42,
       envMapIntensity: 1.05,
+      detail: {
+        map: cobbleDetail.map,
+        normalMap: cobbleDetail.normalMap,
+        worldScale: 0.85,
+        colorStrength: 0.26,
+        roughnessStrength: 0.22,
+        normalStrength: 0.38
+      },
       parallax: {
         heightMap: cobble.heightMap,
-        scale: 0.0022,
+        scale: 0.0015,
         maxDist: 20,
-        selfShadow: 0.32,
+        selfShadow: 0.34,
         lightDir: SUN_DIR
       }
     });
-    const mainGeo = createClippedDiscGeometry(MAIN_RADIUS, -SEAM_Z, true);
+    const mainGeo = createMultiClippedDiscGeometry(MAIN_RADIUS, -SEAM_Z, FEATURED_SEAM_X);
     const mainDisc = new THREE.Mesh(mainGeo, mainFloorMat);
     mainDisc.rotation.x = -Math.PI * 0.5;
     mainDisc.position.set(0, 0, 0);
@@ -1463,18 +1783,26 @@
     const avatarFloorMat = ctrl.createMaterial({
       map: marble.map,
       normalMap: marble.normalMap,
-      normalScale: new THREE.Vector2(0.8, 0.8),
+      normalScale: new THREE.Vector2(0.85, 0.85),
       roughnessMap: marble.roughnessMap,
       roughness: 0.44,
       metalness: 0.24,
       clearcoat: 0.68,
       clearcoatRoughness: 0.16,
       envMapIntensity: 0.92,
+      detail: {
+        map: marbleDetail.map,
+        normalMap: marbleDetail.normalMap,
+        worldScale: 0.65,
+        colorStrength: 0.14,
+        roughnessStrength: 0.16,
+        normalStrength: 0.16
+      },
       parallax: {
         heightMap: marble.heightMap,
-        scale: 0.0024,
+        scale: 0.0016,
         maxDist: 18,
-        selfShadow: 0.22,
+        selfShadow: 0.24,
         lightDir: SUN_DIR
       }
     });
@@ -1487,6 +1815,41 @@
     avatarDisc.receiveShadow = true;
     group.add(avatarDisc);
 
+    const featuredFloorMat = ctrl.createMaterial({
+      map: featuredFloor.map,
+      normalMap: featuredFloor.normalMap,
+      normalScale: new THREE.Vector2(0.86, 0.86),
+      roughnessMap: featuredFloor.roughnessMap,
+      roughness: 0.48,
+      metalness: 0.22,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 0.96,
+      detail: {
+        map: featuredDetail.map,
+        normalMap: featuredDetail.normalMap,
+        worldScale: 0.72,
+        colorStrength: 0.16,
+        roughnessStrength: 0.18,
+        normalStrength: 0.18
+      },
+      parallax: {
+        heightMap: featuredFloor.heightMap,
+        scale: 0.0016,
+        maxDist: 18,
+        selfShadow: 0.26,
+        lightDir: SUN_DIR
+      }
+    });
+    const featuredCutX = FEATURED_SEAM_X - FEATURED_CENTER_X;
+    const featuredGeo = createEastClippedDiscGeometry(FEATURED_RADIUS, featuredCutX);
+    const featuredDisc = new THREE.Mesh(featuredGeo, featuredFloorMat);
+    featuredDisc.rotation.x = -Math.PI * 0.5;
+    featuredDisc.position.set(FEATURED_CENTER_X, 0, 0);
+    featuredDisc.castShadow = false;
+    featuredDisc.receiveShadow = true;
+    group.add(featuredDisc);
+
     const threshMat = ctrl.createMaterial({
       map: threshTex.map,
       normalMap: threshTex.normalMap,
@@ -1495,9 +1858,17 @@
       metalness: 0.22,
       clearcoat: 0.20,
       clearcoatRoughness: 0.32,
+      detail: {
+        map: cobbleDetail.map,
+        normalMap: cobbleDetail.normalMap,
+        worldScale: 0.85,
+        colorStrength: 0.2,
+        roughnessStrength: 0.18,
+        normalStrength: 0.35
+      },
       parallax: {
         heightMap: threshTex.heightMap,
-        scale: 0.0038,
+        scale: 0.0026,
         maxDist: 16,
         selfShadow: 0.24,
         lightDir: SUN_DIR
@@ -1509,6 +1880,38 @@
     threshDeck.castShadow = false;
     threshDeck.receiveShadow = true;
     group.add(threshDeck);
+
+    const eastThreshMat = ctrl.createMaterial({
+      map: eastThreshTex.map,
+      normalMap: eastThreshTex.normalMap,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      roughness: 0.58,
+      metalness: 0.22,
+      clearcoat: 0.20,
+      clearcoatRoughness: 0.32,
+      detail: {
+        map: cobbleDetail.map,
+        normalMap: cobbleDetail.normalMap,
+        worldScale: 0.85,
+        colorStrength: 0.2,
+        roughnessStrength: 0.18,
+        normalStrength: 0.35
+      },
+      parallax: {
+        heightMap: eastThreshTex.heightMap,
+        scale: 0.0026,
+        maxDist: 16,
+        selfShadow: 0.24,
+        lightDir: SUN_DIR
+      }
+    });
+    const eastThreshDeck = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 2.2), eastThreshMat);
+    eastThreshDeck.rotation.order = 'YXZ';
+    eastThreshDeck.rotation.set(-Math.PI * 0.5, Math.PI * 0.5, 0);
+    eastThreshDeck.position.set(FEATURED_SEAM_X, 0.005, 0);
+    eastThreshDeck.castShadow = false;
+    eastThreshDeck.receiveShadow = true;
+    group.add(eastThreshDeck);
 
     const mainGlowMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -1528,8 +1931,8 @@
       `,
       fragmentShader: `
         uniform float time;
-        uniform vec2 pPos[3];
-        uniform vec3 pCol[3];
+        uniform vec2 pPos[${MAIN_PORTALS.length}];
+        uniform vec3 pCol[${MAIN_PORTALS.length}];
         varying vec2 vXZ;
         void main() {
           float r = length(vXZ);
@@ -1541,7 +1944,7 @@
           glow += vec3(1.0, 0.72, 0.36) * fRing * 0.26 * pulse;
           alpha += fRing * 0.20;
 
-          for (int i = 0; i < 3; i++) {
+          for (int i = 0; i < ${MAIN_PORTALS.length}; i++) {
             float d = length(vXZ - pPos[i]);
             float pool = exp(-d * 0.42);
             glow += pCol[i] * pool * 0.34;
@@ -1553,7 +1956,7 @@
         }
       `
     });
-    const mainGlow = new THREE.Mesh(createClippedDiscGeometry(MAIN_RADIUS - 0.1, -SEAM_Z, true), mainGlowMat);
+    const mainGlow = new THREE.Mesh(createMultiClippedDiscGeometry(MAIN_RADIUS - 0.1, -SEAM_Z, FEATURED_SEAM_X), mainGlowMat);
     mainGlow.rotation.x = -Math.PI * 0.5;
     mainGlow.position.set(0, 0.008, 0);
     mainGlow.castShadow = false;
@@ -1677,11 +2080,129 @@
     aRim.translate(0, -0.08, AVATAR_CENTER_Z);
     merger.addBaked(aRim, mats.brass, RECV_ONLY);
 
+    const featuredGlowPos = [];
+    const featuredGlowCol = [];
+    for (let i = 0; i < 6; i += 1) {
+      featuredGlowPos.push(new THREE.Vector2(FEATURED_CENTER_X, 0));
+      featuredGlowCol.push(new THREE.Vector3(0, 0, 0));
+    }
+    const featuredGlowMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        time: { value: 0 },
+        pCount: { value: 0 },
+        pPos: { value: featuredGlowPos },
+        pCol: { value: featuredGlowCol },
+        center: { value: new THREE.Vector2(FEATURED_CENTER_X, 0) }
+      },
+      vertexShader: `
+        varying vec2 vXZ;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vXZ = wp.xz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float time;
+        uniform int pCount;
+        uniform vec2 pPos[6];
+        uniform vec3 pCol[6];
+        uniform vec2 center;
+        varying vec2 vXZ;
+        void main() {
+          vec2 rel = vXZ - center;
+          float r = length(rel);
+          vec3 glow = vec3(0.0);
+          float alpha = 0.0;
+
+          float cRing = exp(-pow((r - 1.9) * 3.2, 2.0));
+          float pulse = 0.8 + 0.2 * sin(time * 1.5);
+          glow += vec3(0.95, 0.74, 0.36) * cRing * 0.24 * pulse;
+          alpha += cRing * 0.18;
+
+          for (int i = 0; i < 6; i++) {
+            if (i >= pCount) break;
+            float d = length(vXZ - pPos[i]);
+            float pool = exp(-d * 0.48);
+            glow += pCol[i] * pool * 0.34;
+            alpha += pool * 0.28;
+          }
+
+          float edgeFade = 1.0 - smoothstep(9.5, 10.7, r);
+          gl_FragColor = vec4(glow * edgeFade, clamp(alpha * edgeFade, 0.0, 0.48));
+        }
+      `
+    });
+    const featuredGlow = new THREE.Mesh(
+      createEastClippedDiscGeometry(FEATURED_RADIUS - 0.1, featuredCutX),
+      featuredGlowMat
+    );
+    featuredGlow.rotation.x = -Math.PI * 0.5;
+    featuredGlow.position.set(FEATURED_CENTER_X, 0.009, 0);
+    featuredGlow.castShadow = false;
+    featuredGlow.receiveShadow = false;
+    group.add(featuredGlow);
+
+    const featuredGuideMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        time: { value: 0 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float time;
+        varying vec2 vUv;
+        void main() {
+          float cx = abs(vUv.x - 0.5) * 2.0;
+          float rail = smoothstep(0.95, 0.82, cx) * smoothstep(0.68, 0.78, cx);
+          float chevronCoord = vUv.y * 14.0 + cx * 1.15 - time * 0.55;
+          float chev = pow(max(0.0, 1.0 - abs(fract(chevronCoord) - 0.5) * 5.2), 2.0) * (1.0 - smoothstep(0.42, 0.72, cx));
+          float endFade = smoothstep(0.0, 0.08, vUv.y) * (1.0 - smoothstep(0.92, 1.0, vUv.y));
+          vec3 col = vec3(0.92, 0.74, 0.42) * rail * 0.55 + vec3(0.38, 0.96, 0.72) * chev * 0.50;
+          float a = (rail * 0.42 + chev * 0.42) * endFade;
+          gl_FragColor = vec4(col, a);
+        }
+      `
+    });
+    const featuredGuidePlane = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 16.4), featuredGuideMat);
+    featuredGuidePlane.rotation.order = 'YXZ';
+    featuredGuidePlane.rotation.set(-Math.PI * 0.5, -Math.PI * 0.5, 0);
+    featuredGuidePlane.position.set(11.9, 0.011, 0);
+    featuredGuidePlane.castShadow = false;
+    featuredGuidePlane.receiveShadow = false;
+    group.add(featuredGuidePlane);
+
     const pSub = new THREE.BoxGeometry(10.8, 2.6, 5.4);
     pSub.translate(0, -1.36, SEAM_Z);
     merger.addBaked(pSub, mats.travertineDark, RECV_ONLY);
 
-    return { group, mainGlowMat, avatarGlowMat, guideMat };
+    const pFeat1 = new THREE.CylinderGeometry(FEATURED_RADIUS + 0.16, FEATURED_RADIUS + 0.45, 0.55, 64);
+    pFeat1.translate(FEATURED_CENTER_X, -0.31, 0);
+    merger.addBaked(pFeat1, mats.travertine, RECV_ONLY);
+
+    const pFeat2 = new THREE.CylinderGeometry(FEATURED_RADIUS + 0.55, FEATURED_RADIUS + 1.15, 2.3, 64);
+    pFeat2.translate(FEATURED_CENTER_X, -1.7, 0);
+    merger.addBaked(pFeat2, mats.travertineDark, RECV_ONLY);
+
+    const fRim = new THREE.TorusGeometry(FEATURED_RADIUS + 0.14, 0.045, 10, 96);
+    fRim.rotateX(Math.PI * 0.5);
+    fRim.translate(FEATURED_CENTER_X, -0.08, 0);
+    merger.addBaked(fRim, mats.brass, RECV_ONLY);
+
+    const pEastSub = new THREE.BoxGeometry(5.4, 2.6, 10.8);
+    pEastSub.translate(FEATURED_SEAM_X, -1.36, 0);
+    merger.addBaked(pEastSub, mats.travertineDark, RECV_ONLY);
+
+    return { group, mainGlowMat, avatarGlowMat, featuredGlowMat, guideMat, featuredGuideMat };
   }
 
   function createFountain(ctrl, mats, geos, merger, contactAo) {
@@ -1895,6 +2416,7 @@
 
     return {
       group,
+      armillary,
       waterVeil,
       mistRings,
       ringOuter,
@@ -2132,9 +2654,10 @@
 
   function populateMainPlazaFurnishings(merger, batcher, halos, volWarm, volCyan, contactAo, mats, geos) {
     const bays = [
-      { start: 23, end: 77, mid: 50, cols: [25, 42, 58, 75], lamps: [33, 67] },
-      { start: 103, end: 167, mid: 135, cols: [105, 125, 145, 165], lamps: [115, 155] },
+      { start: 23, end: 67, mid: 45, cols: [25, 45, 65], lamps: [35, 55] },
+      { start: 113, end: 167, mid: 140, cols: [115, 132, 148, 165], lamps: [124, 156] },
       { start: -167, end: -103, mid: -135, cols: [-165, -145, -125, -105], lamps: [-155, -115] },
+      { start: -103, end: -77, mid: -90, cols: [], lamps: [-98, -82] },
       { start: -77, end: -23, mid: -50, cols: [-75, -58, -42, -25], lamps: [-67, -33] }
     ];
 
@@ -2180,9 +2703,20 @@
       contactAo.add(benchPos.x, 0.006, benchPos.z, 2.9, 1.15, midRotY, 'rect');
     }
 
+    const westColA = polarPoint(-105, 14.15, 0, 0);
+    const westColB = polarPoint(-75, 14.15, 0, 0);
+    addStringLightArc(
+      merger,
+      halos,
+      mats,
+      geos,
+      new THREE.Vector3(westColA.x, 4.3, westColA.z),
+      new THREE.Vector3(westColB.x, 4.3, westColB.z),
+      0.62,
+      7
+    );
+
     const portalCurbArcs = [
-      { start: 78, end: 102 },
-      { start: -102, end: -78 },
       { start: 168, end: 192 }
     ];
     for (let i = 0; i < portalCurbArcs.length; i += 1) {
@@ -2404,19 +2938,305 @@
     return group;
   }
 
+  function getFeaturedSlotAngles(count) {
+    if (count <= 1) return [90];
+    if (count === 2) return [70, 110];
+    if (count === 3) return [54, 90, 126];
+    if (count === 4) return [39, 73, 107, 141];
+    if (count === 5) return [30, 60, 90, 120, 150];
+    return [25, 51, 77, 103, 129, 155];
+  }
+
+  function sanitizeFeaturedSites(raw) {
+    const list = Array.isArray(raw) ? raw : [];
+    const out = [];
+    for (let i = 0; i < list.length && out.length < 6; i += 1) {
+      const item = list[i];
+      if (!item || typeof item.url !== 'string' || !item.url.trim()) continue;
+      out.push({
+        url: item.url.trim(),
+        title: typeof item.title === 'string' ? item.title.trim() : '',
+        color: typeof item.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.color.trim())
+          ? item.color.trim()
+          : '#ffb86c',
+        preview: typeof item.preview === 'string' ? item.preview.trim() : '',
+        vr: item.vr === false || item.vr === 'false' ? 'false' : 'true',
+        model: typeof item.model === 'string' && item.model.trim() ? item.model.trim() : 'auto'
+      });
+    }
+    return out.length ? out : DEFAULT_FEATURED_SITES;
+  }
+
+  function loadFeaturedSites() {
+    if (typeof fetch !== 'function') return Promise.resolve(DEFAULT_FEATURED_SITES);
+    return fetch('./featured.json', { cache: 'no-cache' })
+      .then((res) => (res && res.ok ? res.json() : null))
+      .then((data) => sanitizeFeaturedSites(data && data.sites))
+      .catch(() => DEFAULT_FEATURED_SITES);
+  }
+
+  function populateEastPromenade(ctrl, merger, halos, volWarm, volCyan, contactAo, mats, geos) {
+    const group = new THREE.Group();
+
+    for (const side of [-1, 1]) {
+      const wingZ = side * 5.6;
+      merger.add(geos.unitBox, mats.travertine, FEATURED_SEAM_X, 0.48, wingZ, 0, 0, 0, 0.44, 0.96, 1.15, CAST_RECV);
+      merger.add(geos.unitBox, mats.travertine, FEATURED_SEAM_X, 0.98, wingZ, 0, 0, 0, 0.54, 0.12, 1.24, CAST_RECV);
+      contactAo.add(FEATURED_SEAM_X, 0.006, wingZ, 0.92, 1.65, 0, 'rect');
+
+      for (const cx of [12.38, 13.22]) {
+        const pz = side * 4.98;
+        merger.add(geos.unitBox, mats.travertine, cx, 0.25, pz, 0, 0, 0, 0.76, 0.5, 0.76, CAST_RECV);
+        merger.add(geos.colArch, mats.warmColumn, cx, 2.24, pz, 0, 0, 0, 1, 3.48 / 3.05, 1, CAST_RECV);
+        merger.add(geos.collar, mats.brass, cx, 3.94, pz, Math.PI * 0.5, 0, 0, 0.31, 0.31, 0.31, CAST_RECV);
+        merger.add(geos.unitBox, mats.travertine, cx, 4.12, pz, 0, 0, 0, 0.84, 0.28, 0.84, CAST_RECV);
+        contactAo.add(cx, 0.006, pz, 1.32, 1.32, 0, 'round');
+      }
+
+      const lanternRot = side > 0 ? Math.PI : 0;
+      addBracketLantern(merger, halos, volWarm, volCyan, mats, geos, makeParentMatrix(FEATURED_SEAM_X, 3.25, side * 4.6, lanternRot), false);
+    }
+
+    merger.add(geos.unitBox, mats.travertine, FEATURED_SEAM_X, 4.3, 0, 0, 0, 0, 1.56, 0.34, 11.1, CAST_RECV);
+    merger.add(geos.unitBox, mats.twilightSlate, FEATURED_SEAM_X, 4.94, 0, 0, 0, 0, 1.38, 0.96, 10.8, CAST_RECV);
+    merger.add(geos.unitBox, mats.travertine, FEATURED_SEAM_X, 5.52, 0, 0, 0, 0, 1.72, 0.26, 11.4, CAST_RECV);
+    merger.add(geos.unitBox, mats.brass, FEATURED_SEAM_X, 4.47, 0, 0, 0, 0, 1.6, 0.055, 11.16, CAST_RECV);
+    merger.add(geos.unitBox, mats.brass, FEATURED_SEAM_X, 5.39, 0, 0, 0, 0, 1.74, 0.055, 11.44, CAST_RECV);
+
+    for (const sz of [-5.0, 5.0]) {
+      merger.add(geos.unitOcta, mats.brass, FEATURED_SEAM_X, 5.84, sz, 0, 0, 0, 0.18, 0.18, 0.18, CAST_RECV);
+    }
+
+    const frontTex = createArchSignTexture('F E A T U R E D   S I T E S', '#5ef2b8');
+    const backTex = createArchSignTexture('T O W N   S Q U A R E', '#ffc470');
+    ctrl.registerTexture(frontTex);
+    ctrl.registerTexture(backTex);
+
+    const frontSignMat = new THREE.MeshBasicMaterial({ map: frontTex, toneMapped: false });
+    const frontSign = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 1.0), frontSignMat);
+    frontSign.position.set(FEATURED_SEAM_X - 0.72, 4.94, 0);
+    frontSign.rotation.y = -Math.PI * 0.5;
+    group.add(frontSign);
+
+    const backSignMat = new THREE.MeshBasicMaterial({ map: backTex, toneMapped: false });
+    const backSign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.0), backSignMat);
+    backSign.position.set(FEATURED_SEAM_X + 0.72, 4.94, 0);
+    backSign.rotation.y = Math.PI * 0.5;
+    group.add(backSign);
+
+    return group;
+  }
+
+  function populateFeaturedWing(merger, batcher, halos, volWarm, volCyan, contactAo, mats, geos) {
+    const balArcs = [
+      { start: -55, end: -4 },
+      { start: 8, end: 172 },
+      { start: 184, end: 235 }
+    ];
+    for (let i = 0; i < balArcs.length; i += 1) {
+      addBalustradeArc(
+        merger,
+        geos,
+        balArcs[i].start,
+        balArcs[i].end,
+        10.5,
+        FEATURED_CENTER_X,
+        0,
+        mats.travertine,
+        mats.brass
+      );
+    }
+
+    const colAngles = [-52, -16, 20, 68, 112, 160, 196, 232];
+    for (let i = 0; i < colAngles.length; i += 1) {
+      const deg = colAngles[i];
+      const p = polarPoint(deg, 10.4, FEATURED_CENTER_X, 0);
+      const colMat = makeParentMatrix(p.x, 0, p.z, 0);
+
+      merger.addLocal(colMat, geos.unitBox, mats.travertine, 0, 0.22, 0, 0, 0, 0, 0.62, 0.44, 0.62, CAST_RECV);
+      merger.addLocal(colMat, geos.colCool, mats.warmColumn, 0, 2.48, 0, 0, 0, 0, 1, 1, 1, CAST_RECV);
+      merger.addLocal(colMat, geos.collar, mats.brass, 0, 4.52, 0, Math.PI * 0.5, 0, 0, 0.24, 0.24, 0.24, CAST_RECV);
+      merger.addLocal(colMat, geos.unitBox, mats.travertine, 0, 4.68, 0, 0, 0, 0, 0.62, 0.22, 0.62, CAST_RECV);
+      merger.addLocal(
+        colMat,
+        geos.unitOcta,
+        i % 2 === 0 ? mats.lanternAmber : mats.lanternCyan,
+        0,
+        5.0,
+        0,
+        0,
+        0,
+        0,
+        0.14,
+        0.14,
+        0.14,
+        NO_SHADOW
+      );
+
+      contactAo.add(p.x, 0.006, p.z, 1.2, 1.2, 0, 'round');
+
+      const rad = THREE.MathUtils.degToRad(deg);
+      const ribCurve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(p.x, 4.78, p.z),
+        new THREE.Vector3(p.x - Math.sin(rad) * 2.2, 6.7, p.z + Math.cos(rad) * 2.2),
+        new THREE.Vector3(p.x - Math.sin(rad) * 4.8, 7.6, p.z + Math.cos(rad) * 4.8)
+      );
+      merger.addBaked(new THREE.TubeGeometry(ribCurve, 12, 0.042, 6, false), mats.brass, CAST_RECV);
+    }
+
+    const crownGeo = new THREE.TorusGeometry(5.6, 0.05, 8, 64);
+    crownGeo.rotateX(Math.PI * 0.5);
+    crownGeo.translate(FEATURED_CENTER_X, 7.6, 0);
+    merger.addBaked(crownGeo, mats.brass, CAST_RECV);
+
+    const lampAngles = [-34, 44, 136, 214];
+    for (let i = 0; i < lampAngles.length; i += 1) {
+      const deg = lampAngles[i];
+      const p = polarPoint(deg, 10.15, FEATURED_CENTER_X, 0);
+      const rotY = -THREE.MathUtils.degToRad(deg);
+      addStreetlamp(merger, halos, volWarm, volCyan, mats, geos, makeParentMatrix(p.x, 0, p.z, rotY), false);
+      contactAo.add(p.x, 0.006, p.z, 0.88, 0.88, 0, 'round');
+    }
+
+    const nicheAngles = [2, 178];
+    const archBackGeo = createArchBackGeometry(1.94, 2.52, 0.74);
+    for (let i = 0; i < nicheAngles.length; i += 1) {
+      const deg = nicheAngles[i];
+      const p = polarPoint(deg, 10.28, FEATURED_CENTER_X, 0);
+      const rotY = -THREE.MathUtils.degToRad(deg);
+      const nicheMat = makeParentMatrix(p.x, 0, p.z, rotY);
+
+      for (const side of [-1, 1]) {
+        merger.addLocal(nicheMat, geos.unitBox, mats.travertine, side * 1.12, 1.27, 0, 0, 0, 0, 0.34, 2.54, 0.44, CAST_RECV);
+        merger.addLocal(nicheMat, geos.unitBox, mats.brass, side * 0.96, 1.27, 0.18, 0, 0, 0, 0.05, 2.48, 0.06, CAST_RECV);
+      }
+
+      merger.addLocal(nicheMat, geos.halfArchThick, mats.travertine, 0, 2.52, 0, 0, 0, 0, 1.12, 1.12 * 0.72, 1.12 * 1.1, CAST_RECV);
+      merger.addLocal(nicheMat, geos.halfArchThin, mats.brass, 0, 2.52, 0.16, 0, 0, 0, 0.96, 0.96 * 0.74, 0.96, CAST_RECV);
+      merger.addLocal(nicheMat, archBackGeo, mats.nicheRecess, 0, 0.02, -0.1, 0, 0, 0, 1, 1, 1, NO_SHADOW);
+      merger.addLocal(nicheMat, geos.unitBox, mats.travertine, 0, 0.09, 0.04, 0, 0, 0, 2.54, 0.18, 0.56, CAST_RECV);
+      merger.addLocal(nicheMat, geos.sconcePed, mats.twilightSlate, 0, 0.34, 0.06, 0, 0, 0, 1, 1, 1, CAST_RECV);
+      merger.addLocal(nicheMat, geos.collar, mats.brass, 0, 0.52, 0.06, Math.PI * 0.5, 0, 0, 0.26, 0.26, 0.18, CAST_RECV);
+      merger.addLocal(nicheMat, geos.unitOcta, mats.lanternAmber, 0, 0.78, 0.06, 0, 0, 0, 0.11, 0.11, 0.11, NO_SHADOW);
+
+      const orbPos = new THREE.Vector3(0, 0.78, 0.08).applyMatrix4(nicheMat);
+      halos.add(false, orbPos.x, orbPos.y, orbPos.z, 0.95, 0.56);
+      contactAo.add(p.x, 0.006, p.z, 2.95, 1.05, rotY, 'rect');
+    }
+
+    const benchAngles = [-34, 214];
+    for (let i = 0; i < benchAngles.length; i += 1) {
+      const deg = benchAngles[i];
+      const rotY = -THREE.MathUtils.degToRad(deg);
+      const planterPos = polarPoint(deg, 9.7, FEATURED_CENTER_X, 0);
+      addPlanterAndTrees(merger, batcher, mats, geos, makeParentMatrix(planterPos.x, 0, planterPos.z, rotY), 71 + i * 19);
+      contactAo.add(planterPos.x, 0.006, planterPos.z, 3.85, 1.65, rotY, 'rect');
+
+      const benchPos = polarPoint(deg, 8.35, FEATURED_CENTER_X, 0);
+      addCurvedBench(merger, mats, geos, makeParentMatrix(benchPos.x, 0, benchPos.z, rotY));
+      contactAo.add(benchPos.x, 0.006, benchPos.z, 2.9, 1.15, rotY, 'rect');
+    }
+  }
+
+  function populateFeaturedPortals(sceneEl, root, ctrl, mats, geos, terraces, sites) {
+    const angles = getFeaturedSlotAngles(sites.length);
+    const slotsGroup = new THREE.Group();
+    const slotMerger = createStaticMerger();
+    const slotBatcher = window.AWorldsGraphics.createInstanceBatcher();
+    const slotAo = window.AWorldsGraphics.createContactShadowBatch({ opacity: 0.44 });
+    const placed = [];
+
+    for (let i = 0; i < sites.length && i < angles.length; i += 1) {
+      const site = sites[i];
+      const deg = angles[i];
+      const pt = polarPoint(deg, FEATURED_PORTAL_RADIUS, FEATURED_CENTER_X, 0);
+      const rotDeg = -deg;
+      const rotY = THREE.MathUtils.degToRad(rotDeg);
+      const frameMat = makeParentMatrix(pt.x, 0, pt.z, rotY);
+
+      placed.push({ x: pt.x, z: pt.z, rotDeg, color: site.color });
+
+      for (const side of [-1, 1]) {
+        const px = side * 1.88;
+        slotMerger.addLocal(frameMat, geos.bollard, mats.warmColumn, px, 0.725, 0, 0, 0, 0, 1, 1, 1, CAST_RECV);
+        slotMerger.addLocal(frameMat, geos.collar, mats.brass, px, 1.44, 0, Math.PI * 0.5, 0, 0, 0.155, 0.155, 0.18, CAST_RECV);
+        addInstLocal(slotBatcher, frameMat, geos.unitOcta, mats.portalJewel, px, 1.62, 0, 0, 0, 0, 0.1, 0.1, 0.1, {
+          castShadow: false,
+          receiveShadow: false,
+          color: site.color
+        });
+        const bp = new THREE.Vector3(px, 0, 0).applyMatrix4(frameMat);
+        slotAo.add(bp.x, 0.006, bp.z, 0.65, 0.65, 0, 'round');
+      }
+
+      addInstLocal(slotBatcher, frameMat, geos.portalPad, mats.portalPad, 0, 0.012, 0, -Math.PI * 0.5, 0, 0, 0.98, 0.98, 1, {
+        castShadow: false,
+        receiveShadow: false,
+        color: site.color
+      });
+
+      const el = document.createElement('a-entity');
+      el.className = 'aw-featured-portal';
+      el.setAttribute('position', `${pt.x.toFixed(3)} 0 ${pt.z.toFixed(3)}`);
+      el.setAttribute('rotation', `0 ${rotDeg} 0`);
+      const cfg = {
+        url: site.url,
+        color: site.color,
+        preview: site.preview,
+        vr: site.vr,
+        model: site.model,
+        size: 1
+      };
+      if (site.title) cfg.title = site.title;
+      el.setAttribute('aw-portal', cfg);
+      sceneEl.appendChild(el);
+    }
+
+    slotMerger.build(slotsGroup);
+    slotBatcher.build(slotsGroup);
+    slotAo.build(slotsGroup);
+    root.add(slotsGroup);
+
+    activeFeaturedPortals = placed;
+    if (terraces && terraces.featuredGlowMat) {
+      terraces.featuredGlowMat.uniforms.pCount.value = placed.length;
+      for (let i = 0; i < 6; i += 1) {
+        if (i < placed.length) {
+          terraces.featuredGlowMat.uniforms.pPos.value[i].set(placed[i].x, placed[i].z);
+          terraces.featuredGlowMat.uniforms.pCol.value[i].copy(hexToVec3(placed[i].color));
+        } else {
+          terraces.featuredGlowMat.uniforms.pCol.value[i].set(0, 0, 0);
+        }
+      }
+    }
+    if (ctrl && typeof ctrl.invalidateShadows === 'function') {
+      ctrl.invalidateShadows();
+    }
+    return slotsGroup;
+  }
+
   function createFireflies(mats) {
-    const count = 240;
+    const count = 300;
     const pos = new Float32Array(count * 3);
     const cols = new Float32Array(count * 3);
     const phases = new Float32Array(count);
     const warm = new THREE.Color('#ffd084');
     const gold = new THREE.Color('#ffaa60');
     const cyan = new THREE.Color('#7ef4ff');
+    const emerald = new THREE.Color('#6ef7be');
 
     for (let i = 0; i < count; i += 1) {
-      const inAvatar = i >= 155;
       const a = seededHash(i * 17.3) * Math.PI * 2;
-      if (inAvatar) {
+      if (i >= 240) {
+        const r = 1.8 + seededHash(i * 31.3) * 9.5;
+        pos[i * 3] = FEATURED_CENTER_X + Math.cos(a) * r;
+        pos[i * 3 + 1] = 0.6 + seededHash(i * 43.9) * 6.8;
+        pos[i * 3 + 2] = Math.sin(a) * r;
+        const c = i % 3 === 0 ? emerald : i % 2 === 0 ? warm : gold;
+        cols[i * 3] = c.r;
+        cols[i * 3 + 1] = c.g;
+        cols[i * 3 + 2] = c.b;
+      } else if (i >= 155) {
         const r = 1.8 + seededHash(i * 29.1) * 9.5;
         pos[i * 3] = Math.cos(a) * r;
         pos[i * 3 + 1] = 0.6 + seededHash(i * 41.7) * 6.8;
@@ -2463,35 +3283,54 @@
     let nz = to.z;
 
     const inMain = nx * nx + nz * nz <= WALK_MAIN_RADIUS * WALK_MAIN_RADIUS;
-    const inProm = Math.abs(nx) <= PROM_HALF_W && nz >= PROM_Z_MIN && nz <= PROM_Z_MAX;
+    const inNorthProm = Math.abs(nx) <= PROM_HALF_W && nz >= PROM_Z_MIN && nz <= PROM_Z_MAX;
     const dzA = nz - AVATAR_CENTER_Z;
     const inAvatar = nx * nx + dzA * dzA <= WALK_AVATAR_RADIUS * WALK_AVATAR_RADIUS;
+    const inEastProm = Math.abs(nz) <= PROM_HALF_W && nx >= FEATURED_PROM_X_MIN && nx <= FEATURED_PROM_X_MAX;
+    const dxF = nx - FEATURED_CENTER_X;
+    const inFeatured = dxF * dxF + nz * nz <= WALK_FEATURED_RADIUS * WALK_FEATURED_RADIUS;
 
-    if (!inMain && !inProm && !inAvatar) {
+    if (!inMain && !inNorthProm && !inAvatar && !inEastProm && !inFeatured) {
       const lenMain = Math.hypot(nx, nz) || 1;
-      const p1x = (nx / lenMain) * WALK_MAIN_RADIUS;
-      const p1z = (nz / lenMain) * WALK_MAIN_RADIUS;
-      const d1 = (nx - p1x) * (nx - p1x) + (nz - p1z) * (nz - p1z);
+      const c1x = (nx / lenMain) * WALK_MAIN_RADIUS;
+      const c1z = (nz / lenMain) * WALK_MAIN_RADIUS;
 
-      const p2x = clamp(nx, -PROM_HALF_W, PROM_HALF_W);
-      const p2z = clamp(nz, PROM_Z_MIN, PROM_Z_MAX);
-      const d2 = (nx - p2x) * (nx - p2x) + (nz - p2z) * (nz - p2z);
+      const c2x = clamp(nx, -PROM_HALF_W, PROM_HALF_W);
+      const c2z = clamp(nz, PROM_Z_MIN, PROM_Z_MAX);
 
       const lenAv = Math.hypot(nx, dzA) || 1;
-      const p3x = (nx / lenAv) * WALK_AVATAR_RADIUS;
-      const p3z = AVATAR_CENTER_Z + (dzA / lenAv) * WALK_AVATAR_RADIUS;
-      const d3 = (nx - p3x) * (nx - p3x) + (nz - p3z) * (nz - p3z);
+      const c3x = (nx / lenAv) * WALK_AVATAR_RADIUS;
+      const c3z = AVATAR_CENTER_Z + (dzA / lenAv) * WALK_AVATAR_RADIUS;
 
-      if (d1 <= d2 && d1 <= d3) {
-        nx = p1x;
-        nz = p1z;
-      } else if (d2 <= d1 && d2 <= d3) {
-        nx = p2x;
-        nz = p2z;
-      } else {
-        nx = p3x;
-        nz = p3z;
+      const c4x = clamp(nx, FEATURED_PROM_X_MIN, FEATURED_PROM_X_MAX);
+      const c4z = clamp(nz, -PROM_HALF_W, PROM_HALF_W);
+
+      const lenF = Math.hypot(dxF, nz) || 1;
+      const c5x = FEATURED_CENTER_X + (dxF / lenF) * WALK_FEATURED_RADIUS;
+      const c5z = (nz / lenF) * WALK_FEATURED_RADIUS;
+
+      const candidates = [
+        [c1x, c1z],
+        [c2x, c2z],
+        [c3x, c3z],
+        [c4x, c4z],
+        [c5x, c5z]
+      ];
+      let bestD = Infinity;
+      let bestX = c1x;
+      let bestZ = c1z;
+      for (let i = 0; i < candidates.length; i += 1) {
+        const cx = candidates[i][0];
+        const cz = candidates[i][1];
+        const d = (nx - cx) * (nx - cx) + (nz - cz) * (nz - cz);
+        if (d < bestD) {
+          bestD = d;
+          bestX = cx;
+          bestZ = cz;
+        }
       }
+      nx = bestX;
+      nz = bestZ;
     }
 
     const rFountain = Math.hypot(nx, nz);
@@ -2519,37 +3358,55 @@
     if (Math.abs(y) >= 0.5) return false;
 
     const inMain = Math.hypot(x, z) <= 12.6;
-    const inProm = Math.abs(x) <= 3.6 && z >= PROM_Z_MIN && z <= PROM_Z_MAX;
+    const inNorthProm = Math.abs(x) <= 3.6 && z >= PROM_Z_MIN && z <= PROM_Z_MAX;
     const inAvatar = Math.hypot(x, z - AVATAR_CENTER_Z) <= 8.8;
-    if (!inMain && !inProm && !inAvatar) return false;
+    const inEastProm = Math.abs(z) <= 3.6 && x >= FEATURED_PROM_X_MIN && x <= FEATURED_PROM_X_MAX;
+    const inFeatured = Math.hypot(x - FEATURED_CENTER_X, z) <= 8.8;
+    if (!inMain && !inNorthProm && !inAvatar && !inEastProm && !inFeatured) return false;
 
     if (Math.hypot(x, z) < 3.9) return false;
     if (Math.hypot(x - MAIN_SPAWN.x, z - MAIN_SPAWN.z) < 2.3) return false;
     if (Math.hypot(x - AVATAR_SPAWN.x, z - AVATAR_SPAWN.z) < 2.3) return false;
+    if (Math.hypot(x - FEATURED_SPAWN.x, z - FEATURED_SPAWN.z) < 2.3) return false;
     if (Math.hypot(x - MIRROR_POS.x, z - MIRROR_POS.z) < 2.2) return false;
 
     for (let i = 0; i < ALL_STATIC_PORTALS.length; i += 1) {
       const sp = ALL_STATIC_PORTALS[i];
       if (Math.hypot(sp.x - x, sp.z - z) < 2.2) return false;
     }
+    for (let i = 0; i < activeFeaturedPortals.length; i += 1) {
+      const fp = activeFeaturedPortals[i];
+      if (Math.hypot(fp.x - x, fp.z - z) < 2.2) return false;
+    }
     return true;
   }
 
   function applyHashSpawn(sceneEl) {
-    if (window.location.hash !== '#avatars') return;
+    const hash = window.location.hash;
+    let target;
+    let yawRad;
+    if (hash === '#avatars') {
+      target = AVATAR_SPAWN;
+      yawRad = 0;
+    } else if (hash === '#featured') {
+      target = FEATURED_SPAWN;
+      yawRad = -Math.PI * 0.5;
+    } else {
+      return;
+    }
     const rig = sceneEl.querySelector('#rig');
     if (!rig) return;
-    rig.setAttribute('position', `${AVATAR_SPAWN.x} 0 ${AVATAR_SPAWN.z}`);
+    rig.setAttribute('position', `${target.x} 0 ${target.z}`);
     rig.setAttribute('rotation', '0 0 0');
     if (rig.object3D) {
-      rig.object3D.position.set(AVATAR_SPAWN.x, 0, AVATAR_SPAWN.z);
+      rig.object3D.position.set(target.x, 0, target.z);
       rig.object3D.rotation.set(0, 0, 0);
       rig.object3D.updateMatrixWorld(true);
     }
     const cam = rig.querySelector('#camera');
     const look = cam && cam.components && cam.components['look-controls'];
     if (look) {
-      if (look.yawObject) look.yawObject.rotation.y = 0;
+      if (look.yawObject) look.yawObject.rotation.y = yawRad;
       if (look.pitchObject) look.pitchObject.rotation.x = 0;
     }
   }
@@ -2636,6 +3493,15 @@
         this.fountain = createFountain(ctrl, mats, geos, merger, contactAo);
         this.fireflies = createFireflies(mats);
 
+        if (typeof ctrl.registerDynamicShadowCaster === 'function') {
+          ctrl.registerDynamicShadowCaster([
+            this.fountain.armillary,
+            this.fountain.ringOuter,
+            this.fountain.ringMid,
+            this.fountain.ringInner
+          ]);
+        }
+
         root.add(this.sky.mesh);
         root.add(createDistantHorizon(mats, geos, batcher));
         root.add(this.terraces.group);
@@ -2645,6 +3511,13 @@
         populateMainPlazaFurnishings(merger, batcher, halos, volWarmGeos, volCyanGeos, contactAo, mats, geos);
         root.add(populateNorthPromenade(ctrl, merger, halos, volWarmGeos, volCyanGeos, contactAo, mats, geos));
         root.add(populateAvatarQuarter(ctrl, merger, batcher, halos, volWarmGeos, volCyanGeos, contactAo, mats, geos));
+        root.add(populateEastPromenade(ctrl, merger, halos, volWarmGeos, volCyanGeos, contactAo, mats, geos));
+        populateFeaturedWing(merger, batcher, halos, volWarmGeos, volCyanGeos, contactAo, mats, geos);
+
+        this._featuredReady = loadFeaturedSites().then((sites) => {
+          if (!sceneEl || !sceneEl.isConnected) return;
+          this.featuredSlotsGroup = populateFeaturedPortals(sceneEl, root, ctrl, mats, geos, this.terraces, sites);
+        });
 
         merger.build(root);
         batcher.build(root);
@@ -2757,7 +3630,9 @@
       if (this.terraces) {
         this.terraces.mainGlowMat.uniforms.time.value = sec;
         this.terraces.avatarGlowMat.uniforms.time.value = sec;
+        this.terraces.featuredGlowMat.uniforms.time.value = sec;
         this.terraces.guideMat.uniforms.time.value = sec;
+        this.terraces.featuredGuideMat.uniforms.time.value = sec;
       }
       if (this.fountain) {
         this.fountain.ringOuter.rotation.y = sec * 0.24;

@@ -6,7 +6,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Town Square</title>
-	<meta name="description" content="Open-air twilight Town Square and Avatar Quarter for Web VR.">
+	<meta name="description" content="Open-air twilight Town Square, Avatar Quarter, and Featured Sites Pavilion for Web VR.">
 
 	<link rel="icon" href="/favicon.ico" sizes="32x32">
 	<link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
@@ -45,30 +45,27 @@
 		<a-entity light="type: point; color: #ffb868; intensity: 2.2; distance: 15; decay: 1.65" position="0 4.0 9.4"></a-entity>
 		<a-entity light="type: point; color: #70e4ff; intensity: 4.0; distance: 21; decay: 1.45" position="0 5.4 -20.8"></a-entity>
 		<a-entity light="type: point; color: #ffd6a0; intensity: 2.6; distance: 13; decay: 1.6" position="4.8 3.1 -17.2"></a-entity>
+		<a-entity light="type: point; color: #ffcf82; intensity: 4.0; distance: 21; decay: 1.45" position="20.8 5.4 0"></a-entity>
 
 		<a-entity town-square-world></a-entity>
 
-		<a-entity position="-12.2 0 0" rotation="0 90 0"
-			aw-portal="url: https://greenhouse.a-worlds.org/; title: Greenhouse; subtitle: Floating Island; color: #3dffa8; preview: ../assets/portals/greenhouse.jpg?v=5; vr: true; model: auto; size: 1"></a-entity>
-		<a-entity position="12.2 0 0" rotation="0 -90 0"
-			aw-portal="url: https://arteeh.com/; title: arteeh.com; subtitle: Orbital Portfolio; color: #d946ef; preview: ../avatars/previews/arteeh.jpg?v=2; vr: true; model: auto; size: 1"></a-entity>
 		<a-entity position="0 0 12.2" rotation="0 180 0"
-			aw-portal="url: https://lounge.a-worlds.org/; title: Welcome Lounge; subtitle: Solo Tutorial; color: #f59e0b; preview: ../avatars/previews/lounge.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://lounge.a-worlds.org/; color: #f59e0b; preview: ../avatars/previews/lounge.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
 
 		<a-entity position="0 0 -29.2" rotation="0 0 0"
-			aw-portal="url: https://100avatars.a-worlds.org/; title: 100Avatars; subtitle: Polygonal Mind · CC0 · 12 Avatars; color: #00e5ff; preview: ../avatars/previews/100avatars.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://100avatars.a-worlds.org/; color: #00e5ff; preview: ../avatars/previews/100avatars.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
 		<a-entity position="-5.94 0 -26.74" rotation="0 45 0"
-			aw-portal="url: https://vrmc.a-worlds.org/; title: VRM Consortium; subtitle: Official VRM 1.0 Samples; color: #ffb86c; preview: ../avatars/previews/vrmc.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://vrmc.a-worlds.org/; color: #ffb86c; preview: ../avatars/previews/vrmc.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
 		<a-entity position="5.94 0 -26.74" rotation="0 -45 0"
-			aw-portal="url: https://commons.a-worlds.org/; title: Open Commons; subtitle: ToxSam · Quaternius · Classics · CC0; color: #6ee7b7; preview: ../avatars/previews/commons.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://commons.a-worlds.org/; color: #6ee7b7; preview: ../avatars/previews/commons.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
 		<a-entity position="-8.27 0 -19.34" rotation="0 100 0"
-			aw-portal="url: https://creativecommons.org/publicdomain/zero/1.0/; title: CC0 1.0 License; subtitle: creativecommons.org; color: #cbd5e1; preview: ../avatars/previews/cc0.jpg; vr: false; model: procedural; size: 1"></a-entity>
+			aw-portal="url: https://creativecommons.org/publicdomain/zero/1.0/; title: CC0 1.0 License; color: #cbd5e1; preview: ../avatars/previews/cc0.jpg; vr: false; model: procedural; size: 1"></a-entity>
 
 		<a-entity position="6.1 1.25 -17.2" rotation="0 -52 0"
 			aw-mirror="width: 1.9; height: 2.4; frame: true; frameColor: #1c2740; frameWidth: 0.07; tint: #eef6ff"></a-entity>
 
 		<a-entity id="rig" aw-person position="0 0 8.4" aw-controls aw-avatar>
-			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
+			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
 			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
 			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
 		</a-entity>

@@ -55,7 +55,11 @@ function publish(site) {
       writeFileSync(icon, JSON.stringify(meta));
     }
   }
-  if (site === 'square') copy('assets/portals/greenhouse.jpg');
+  if (site === 'square') {
+    copy('assets/portals/greenhouse.jpg');
+    const featured = resolve(output, 'featured.json');
+    writeFileSync(featured, readFileSync(featured, 'utf8').replaceAll(/(?:\.\.\/)+/gu, '/'));
+  }
   if (['lounge', 'square'].includes(site)) copy('avatars/previews');
   if (source.startsWith('avatars/')) {
     copy('avatars/previews', 'previews');
