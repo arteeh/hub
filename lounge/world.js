@@ -894,41 +894,95 @@
     const canvas = scene.canvas;
     const ray = new T.Raycaster();
     let connected;
-    let down;
+    let hovered = false;
+    let down = null;
+    function isLocked() {
+      return Boolean(canvas && document.pointerLockElement === canvas);
+    }
+    function draw() {
+      const c = map.image.getContext('2d');
+      c.clearRect(0, 0, 1024, 258);
+      box(c, 0, 0, 1024, 258, 129, ink);
+      box(c, 12, 12, 1000, 219, 110, connected ? green : (hovered ? '#ffd485' : amber));
+      box(c, 25, 24, 974, 193, 98, white, hovered && !connected ? 8 : 5);
+      text(c, connected ? 'Extension Connected ✓' : 'Get Extension ↗', 512, 127, 92, ink, 871);
+      map.needsUpdate = true;
+    }
+    function setHovered(next) {
+      const val = Boolean(next && !connected && !menu.isOpen && !scene.is('vr-mode'));
+      if (val !== hovered) {
+        hovered = val;
+        draw();
+        if (!isLocked() && canvas) canvas.style.cursor = val ? 'pointer' : '';
+      }
+      if (window.AWorldsControls && typeof window.AWorldsControls.setReticleHover === 'function') {
+        window.AWorldsControls.setReticleHover(scene, 'lounge-extension', val && isLocked());
+      }
+    }
     function refresh() {
       const current = window.AWorldsClient?.getState().trusted === true;
       if (current === connected) return;
       connected = current;
-      const c = map.image.getContext('2d');
-      c.clearRect(0, 0, 1024, 258);
-      box(c, 0, 0, 1024, 258, 129, ink);
-      box(c, 12, 12, 1000, 219, 110, current ? green : amber);
-      box(c, 25, 24, 974, 193, 98, white, 5);
-      text(c, current ? 'Extension Connected ✓' : 'Get Extension ↗', 512, 127, 92, ink, 871);
-      map.needsUpdate = true;
+      if (connected) setHovered(false);
+      draw();
     }
     function activate() {
       if (!connected && !menu.isOpen) menu.openExtensionInstall();
     }
-    function hits(e) {
-      if (connected || menu.isOpen || e.button !== 0 || scene.is('vr-mode')) return false;
-      const rect = canvas.getBoundingClientRect();
-      ray.setFromCamera({
-        x: (e.clientX - rect.left) * 2 / rect.width - 1,
-        y: 1 - (e.clientY - rect.top) * 2 / rect.height
-      }, scene.camera);
+    function hitsAt(clientX, clientY, centerAim) {
+      if (connected || menu.isOpen || scene.is('vr-mode') || !scene.camera) return false;
+      if (centerAim) {
+        ray.setFromCamera({ x: 0, y: 0 }, scene.camera);
+      } else {
+        const rect = canvas.getBoundingClientRect();
+        if (!(rect.width > 0 && rect.height > 0)) return false;
+        ray.setFromCamera({
+          x: (clientX - rect.left) * 2 / rect.width - 1,
+          y: 1 - (clientY - rect.top) * 2 / rect.height
+        }, scene.camera);
+      }
       return ray.intersectObject(mesh, false).length > 0;
     }
+    function hitsEvent(e) {
+      if (e.button !== 0) return false;
+      return hitsAt(e.clientX, e.clientY, isLocked());
+    }
+    canvas.addEventListener('pointermove', e => {
+      setHovered(hitsAt(e.clientX, e.clientY, isLocked()));
+    }, { signal });
     canvas.addEventListener('pointerdown', e => {
-      down = hits(e) ? e : null;
+      const locked = isLocked();
+      down = hitsEvent(e) ? { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, locked } : null;
     }, { signal });
     canvas.addEventListener('pointerup', e => {
-      if (down && down.pointerId === e.pointerId && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 10 && hits(e)) activate();
+      if (!down || down.pointerId !== e.pointerId) {
+        down = null;
+        return;
+      }
+      const ok = down.locked
+        ? hitsAt(0, 0, true)
+        : (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 10 && hitsAt(e.clientX, e.clientY, false));
       down = null;
+      if (ok) activate();
+    }, { signal });
+    scene.addEventListener('aw-pointer-lock-request', e => {
+      if (!e || e.defaultPrevented || connected || menu.isOpen) return;
+      const d = e.detail || {};
+      if (Number.isFinite(d.clientX) && Number.isFinite(d.clientY) && hitsAt(d.clientX, d.clientY, false)) {
+        e.preventDefault();
+      }
+    }, { signal });
+    document.addEventListener('pointerlockchange', () => {
+      down = null;
+      setHovered(isLocked() ? hitsAt(0, 0, true) : false);
     }, { signal });
     button.addEventListener('click', activate, { signal });
     window.addEventListener('aw-client-change', refresh, { signal });
+    signal.addEventListener('abort', () => setHovered(false));
     refresh();
+    return function pollLockedHover() {
+      if (isLocked()) setHovered(hitsAt(0, 0, true));
+    };
   }
 
   AFRAME.registerComponent('welcome-lounge-world', {
@@ -1002,7 +1056,7 @@
         });
         scene.components['aw-portals'].validate = ({ x, y, z }) =>
           Math.abs(y) < 0.5 && Math.abs(x) <= 3.3 && z >= -3.1 && z <= 2.4 && Math.hypot(x, z - 2.5) >= 1.8;
-        setupButton(scene, scene.querySelector('#extension'), signal, ctrl);
+        this._pollExtensionHover = setupButton(scene, scene.querySelector('#extension'), signal, ctrl);
         if (ctrl) {
           ctrl.applyAll();
           ctrl.refreshMirrors();
@@ -1023,6 +1077,7 @@
     },
     tick(t) {
       if (!this.rig) return;
+      if (this._pollExtensionHover) this._pollExtensionHover();
       const p = this.rig.position;
       if (Math.hypot(p.x, p.z - 2.5) > 0.55) this.finish('moved');
       if (p.y > 0.22) this.finish('jumped');

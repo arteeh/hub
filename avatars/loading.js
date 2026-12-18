@@ -4,191 +4,241 @@
   const title = ds.title || document.title || 'Gallery';
   const subtitle = ds.subtitle || '';
   const accent = ds.accent || '#00e5ff';
-  const bg = ds.bg || '#0a0f1c';
 
   let dismissed = false;
-  let sceneReady = false;
-  let enterTimer = null;
-  let fallbackTimer = null;
   let pollTimer = null;
-
-  const styleEl = document.createElement('style');
-  styleEl.textContent = [
-    '#aw-gallery-loading{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;',
-    'background:radial-gradient(circle at 50% 35%,rgba(255,255,255,0.06),transparent 58%),' + bg + ';',
-    'color:#eef3ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;',
-    'transition:opacity 0.55s cubic-bezier(0.22,1,0.36,1),visibility 0.55s ease;}',
-    '#aw-gallery-loading.aw-gl-done{opacity:0;visibility:hidden;pointer-events:none;}',
-    '.aw-gl-card{width:min(420px,86vw);text-align:center;padding:34px 28px 30px;border-radius:20px;',
-    'background:rgba(12,16,28,0.68);border:1px solid rgba(255,255,255,0.12);',
-    'box-shadow:0 24px 64px rgba(0,0,0,0.45);backdrop-filter:blur(14px);}',
-    '.aw-gl-ring{width:46px;height:46px;margin:0 auto 18px;border-radius:50%;',
-    'border:2.5px solid rgba(255,255,255,0.14);border-top-color:' + accent + ';',
-    'animation:awGlSpin 0.95s linear infinite;}',
-    '@keyframes awGlSpin{to{transform:rotate(360deg);}}',
-    '.aw-gl-title{margin:0;font-size:24px;font-weight:700;letter-spacing:0.04em;color:#f6f9ff;}',
-    '.aw-gl-sub{margin:6px 0 22px;font-size:13px;letter-spacing:0.03em;color:rgba(220,232,250,0.68);}',
-    '.aw-gl-track{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;}',
-    '.aw-gl-fill{height:100%;width:8%;border-radius:999px;background:linear-gradient(90deg,' + accent + ',#ffffff);',
-    'transition:width 0.3s ease;}',
-    '.aw-gl-status{margin:14px 0 0;font-size:13px;color:rgba(228,238,255,0.82);font-variant-numeric:tabular-nums;}',
-    '.aw-gl-enter{margin-top:18px;padding:9px 20px;border-radius:999px;border:1px solid rgba(255,255,255,0.24);',
-    'background:rgba(255,255,255,0.08);color:#f6f9ff;font-size:13px;font-weight:600;cursor:pointer;',
-    'opacity:0;pointer-events:none;transition:opacity 0.3s ease,background 0.2s ease;}',
-    '.aw-gl-enter.aw-gl-visible{opacity:1;pointer-events:auto;}',
-    '.aw-gl-enter:hover{background:rgba(255,255,255,0.18);}'
-  ].join('');
-  (document.head || document.documentElement).appendChild(styleEl);
-
-  const overlay = document.createElement('div');
-  overlay.id = 'aw-gallery-loading';
-  overlay.setAttribute('role', 'status');
-  overlay.setAttribute('aria-live', 'polite');
-
-  const card = document.createElement('div');
-  card.className = 'aw-gl-card';
-
-  const ring = document.createElement('div');
-  ring.className = 'aw-gl-ring';
-  card.appendChild(ring);
-
-  const titleEl = document.createElement('h1');
-  titleEl.className = 'aw-gl-title';
-  titleEl.textContent = title;
-  card.appendChild(titleEl);
-
-  if (subtitle) {
-    const subEl = document.createElement('p');
-    subEl.className = 'aw-gl-sub';
-    subEl.textContent = subtitle;
-    card.appendChild(subEl);
-  }
-
-  const track = document.createElement('div');
-  track.className = 'aw-gl-track';
-  const fill = document.createElement('div');
-  fill.className = 'aw-gl-fill';
-  track.appendChild(fill);
-  card.appendChild(track);
-
-  const statusEl = document.createElement('p');
-  statusEl.className = 'aw-gl-status';
-  statusEl.textContent = 'Preparing gallery\u2026';
-  card.appendChild(statusEl);
-
-  const enterBtn = document.createElement('button');
-  enterBtn.type = 'button';
-  enterBtn.className = 'aw-gl-enter';
-  enterBtn.textContent = 'Enter now';
-  card.appendChild(enterBtn);
-
-  overlay.appendChild(card);
-
-  function mountOverlay() {
-    if (dismissed || overlay.parentNode) return;
-    if (document.body) {
-      document.body.appendChild(overlay);
-    }
-  }
+  let fallbackTimer = null;
+  let fadeRaf = null;
+  let hudEntity = null;
+  let hudMat = null;
+  let hudTex = null;
+  let hudGeo = null;
+  let lastKey = '';
 
   function clearTimers() {
-    if (enterTimer) {
-      clearTimeout(enterTimer);
-      enterTimer = null;
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
     }
     if (fallbackTimer) {
       clearTimeout(fallbackTimer);
       fallbackTimer = null;
     }
-    if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
+    if (fadeRaf && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(fadeRaf);
+      fadeRaf = null;
     }
+  }
+
+  function destroyHud() {
+    clearTimers();
+    if (hudEntity && hudEntity.parentNode) {
+      hudEntity.parentNode.removeChild(hudEntity);
+    }
+    if (hudTex && typeof hudTex.dispose === 'function') hudTex.dispose();
+    if (hudMat && typeof hudMat.dispose === 'function') hudMat.dispose();
+    if (hudGeo && typeof hudGeo.dispose === 'function') hudGeo.dispose();
+    hudEntity = null;
+    hudMat = null;
+    hudTex = null;
+    hudGeo = null;
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function paintHud(canvas, done, total, ready) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    drawRoundedRect(ctx, 8, 8, w - 16, h - 16, 36);
+    ctx.fillStyle = 'rgba(10, 15, 28, 0.86)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(54, 62, 11, 0, Math.PI * 2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.font = '700 34px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(title, 82, 62);
+
+    const statusText = ready
+      ? 'All avatars ready'
+      : (total > 0 ? ('Streaming avatars · ' + Math.min(done, total) + ' / ' + total) : (subtitle || 'Streaming gallery…'));
+    ctx.textAlign = 'right';
+    ctx.font = '600 26px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillStyle = 'rgba(226, 238, 255, 0.88)';
+    ctx.fillText(statusText, w - 38, 62);
+
+    const barX = 42;
+    const barY = 114;
+    const barW = w - 84;
+    const barH = 16;
+    drawRoundedRect(ctx, barX, barY, barW, barH, 8);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.fill();
+
+    const frac = ready ? 1 : (total > 0 ? Math.max(0.08, Math.min(1, done / total)) : 0.12);
+    const fillW = Math.max(16, barW * frac);
+    const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    grad.addColorStop(0, accent);
+    grad.addColorStop(1, '#ffffff');
+    drawRoundedRect(ctx, barX, barY, fillW, barH, 8);
+    ctx.fillStyle = grad;
+    ctx.fill();
   }
 
   function dismiss() {
     if (dismissed) return;
     dismissed = true;
     clearTimers();
-    fill.style.width = '100%';
-    overlay.classList.add('aw-gl-done');
-    setTimeout(function () {
-      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    }, 620);
+    if (!hudMat || !hudEntity) {
+      destroyHud();
+      return;
+    }
+    const start = performance.now();
+    const startOp = hudMat.opacity;
+    function stepFade(now) {
+      const t = Math.min(1, (now - start) / 480);
+      if (hudMat) hudMat.opacity = startOp * (1 - t);
+      if (t < 1 && hudEntity && hudEntity.isConnected) {
+        fadeRaf = requestAnimationFrame(stepFade);
+      } else {
+        destroyHud();
+      }
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      fadeRaf = requestAnimationFrame(stepFade);
+    } else {
+      destroyHud();
+    }
   }
 
-  enterBtn.addEventListener('click', dismiss);
+  function mountInSceneHud(sceneEl) {
+    if (dismissed || hudEntity || !sceneEl || typeof AFRAME === 'undefined' || !AFRAME.THREE) return false;
+    const THREE = AFRAME.THREE;
+    const camEl = sceneEl.querySelector('#camera, [camera]');
+    const parentEl = camEl || sceneEl;
+    const canvas = document.createElement('canvas');
+    canvas.width = 768;
+    canvas.height = 164;
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+
+    const geo = new THREE.PlaneGeometry(0.86, 0.184);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false,
+      depthTest: false,
+      toneMapped: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = 25;
+    mesh.frustumCulled = false;
+
+    const el = document.createElement('a-entity');
+    el.id = 'aw-gallery-loading-3d';
+    el.setAttribute('position', camEl ? '0 0.42 -1.75' : '0 2.35 -3.0');
+    el.setObject3D('mesh', mesh);
+    parentEl.appendChild(el);
+
+    hudEntity = el;
+    hudMat = mat;
+    hudTex = tex;
+    hudGeo = geo;
+    return true;
+  }
 
   function updateProgress(detail) {
     if (dismissed || !detail) return;
     const total = Number(detail.total) || 0;
     const done = Number(detail.done != null ? detail.done : (Number(detail.loaded) || 0) + (Number(detail.failed) || 0));
-    if (total > 0) {
-      const pct = Math.max(8, Math.min(100, Math.round((done / total) * 100)));
-      fill.style.width = pct + '%';
-      statusEl.textContent = 'Loading avatars\u2026 ' + Math.min(done, total) + ' / ' + total;
-      if (detail.ready || done >= total) {
-        statusEl.textContent = 'Ready';
-        setTimeout(dismiss, 220);
-      }
-    } else if (sceneReady) {
-      dismiss();
+    const ready = Boolean(detail.ready || (total > 0 && done >= total));
+    const key = done + '/' + total + '/' + (ready ? 1 : 0);
+    if (key !== lastKey && hudTex && hudTex.image) {
+      lastKey = key;
+      paintHud(hudTex.image, done, total, ready);
+      hudTex.needsUpdate = true;
+    }
+    if (ready || total === 0) {
+      setTimeout(dismiss, 550);
     }
   }
 
   function wireScene() {
-    mountOverlay();
     const sceneEl = document.querySelector('a-scene');
     if (!sceneEl) {
       dismiss();
       return;
     }
 
-    const stands = sceneEl.querySelectorAll('[aw-avatar-stand]');
-    if (stands.length > 0) {
-      statusEl.textContent = 'Loading avatars\u2026 0 / ' + stands.length;
-    }
-
-    enterTimer = setTimeout(function () {
-      if (!dismissed) enterBtn.classList.add('aw-gl-visible');
-    }, 10000);
-
-    fallbackTimer = setTimeout(function () {
-      dismiss();
-    }, 22000);
-
-    sceneEl.addEventListener('aw-avatar-stands-progress', function (evt) {
-      updateProgress(evt && evt.detail);
-    });
-
-    sceneEl.addEventListener('aw-avatar-stands-ready', function (evt) {
-      const detail = evt && evt.detail ? evt.detail : { total: stands.length, done: stands.length, ready: true };
-      updateProgress({
-        total: detail.total != null ? detail.total : stands.length,
-        done: detail.total != null ? detail.total : stands.length,
-        ready: true
-      });
-    });
-
     function onSceneLoaded() {
-      sceneReady = true;
+      if (dismissed) return;
       const api = window.AWorldsAvatarStand;
-      if (api && typeof api.getPreloadStatus === 'function') {
-        const current = api.getPreloadStatus(sceneEl);
-        if (current) updateProgress(current);
-        if (!dismissed) {
-          pollTimer = setInterval(function () {
-            if (dismissed) {
-              clearTimers();
-              return;
-            }
-            const next = api.getPreloadStatus(sceneEl);
-            if (next) updateProgress(next);
-          }, 200);
-        }
-      } else {
-        setTimeout(dismiss, 350);
+      const stands = sceneEl.querySelectorAll('[aw-avatar-stand]');
+      const initial = api && typeof api.getPreloadStatus === 'function'
+        ? api.getPreloadStatus(sceneEl)
+        : { total: stands.length, done: 0, ready: stands.length === 0 };
+      if (!initial || initial.total === 0 || initial.ready) {
+        dismiss();
+        return;
       }
+
+      if (mountInSceneHud(sceneEl)) {
+        updateProgress(initial);
+      }
+
+      fallbackTimer = setTimeout(dismiss, 24000);
+
+      sceneEl.addEventListener('aw-avatar-stands-progress', function (evt) {
+        updateProgress(evt && evt.detail);
+      });
+
+      sceneEl.addEventListener('aw-avatar-stands-ready', function (evt) {
+        const d = evt && evt.detail ? evt.detail : { total: stands.length, done: stands.length, ready: true };
+        updateProgress({
+          total: d.total != null ? d.total : stands.length,
+          done: d.total != null ? d.total : stands.length,
+          ready: true
+        });
+      });
+
+      pollTimer = setInterval(function () {
+        if (dismissed) {
+          clearTimers();
+          return;
+        }
+        if (api && typeof api.getPreloadStatus === 'function') {
+          updateProgress(api.getPreloadStatus(sceneEl));
+        }
+      }, 250);
     }
 
     if (sceneEl.hasLoaded) onSceneLoaded();

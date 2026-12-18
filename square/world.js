@@ -267,8 +267,7 @@
       scroll: new THREE.TorusGeometry(0.2, 0.024, 8, 16, Math.PI * 0.8),
       halfArchThick: new THREE.TorusGeometry(1, 0.12, 10, 28, Math.PI),
       halfArchThin: new THREE.TorusGeometry(1, 0.02, 8, 28, Math.PI),
-      viaductArch: new THREE.TorusGeometry(1, 0.14, 6, 12, Math.PI),
-      portalPad: new THREE.RingGeometry(1.14, 1.3, 32)
+      viaductArch: new THREE.TorusGeometry(1, 0.14, 6, 12, Math.PI)
     };
   }
 
@@ -547,196 +546,6 @@
     map.needsUpdate = true;
     const normalMap = G.createNormalMapFromCanvas(heightCanvas, isMarble ? 1.5 : isFeatured ? 1.9 : 2.35);
     return { map, normalMap };
-  }
-
-  function createCobblestoneTextures(G) {
-    const size = 2048;
-    const scale = size / 1024;
-    const aC = document.createElement('canvas');
-    const bC = document.createElement('canvas');
-    const rC = document.createElement('canvas');
-    aC.width = bC.width = rC.width = size;
-    aC.height = bC.height = rC.height = size;
-    const aCtx = aC.getContext('2d');
-    const bCtx = bC.getContext('2d');
-    const rCtx = rC.getContext('2d');
-    const half = size * 0.5;
-
-    aCtx.fillStyle = '#2e2824';
-    aCtx.fillRect(0, 0, size, size);
-    bCtx.fillStyle = '#282828';
-    bCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#e6e6e6';
-    rCtx.fillRect(0, 0, size, size);
-
-    const ringCount = 36;
-    const innerR = 92 * scale;
-    const outerR = 496 * scale;
-    const ringStep = (outerR - innerR) / ringCount;
-
-    for (let ri = 0; ri < ringCount; ri += 1) {
-      const r0 = innerR + ri * ringStep;
-      const r1 = r0 + ringStep;
-      const midR = (r0 + r1) * 0.5;
-      const segs = Math.max(36, Math.round((2 * Math.PI * midR) / (15.5 * scale)));
-      const phase = (ri % 2) * (Math.PI / segs);
-      for (let s = 0; s < segs; s += 1) {
-        const a0 = phase + (s / segs) * Math.PI * 2;
-        const a1 = phase + ((s + 1) / segs) * Math.PI * 2;
-        const h = seededHash(ri * 137 + s * 29 + 11);
-        const warm = seededHash(ri * 53 + s * 71 + 3);
-        const cool = seededHash(ri * 19 + s * 83 + 7);
-        const gap = 0.0032 * (340 * scale / Math.max(120 * scale, midR));
-
-        const baseR = 116 + Math.round((h - 0.5) * 32 + (warm - 0.5) * 18 - (cool - 0.5) * 10);
-        const baseG = 107 + Math.round((h - 0.5) * 28 + (warm - 0.5) * 10);
-        const baseB = 99 + Math.round((h - 0.5) * 26 - (warm - 0.5) * 8 + (cool - 0.5) * 12);
-
-        aCtx.beginPath();
-        aCtx.arc(half, half, r1 - 1.15 * scale, a0 + gap, a1 - gap);
-        aCtx.arc(half, half, r0 + 1.15 * scale, a1 - gap, a0 + gap, true);
-        aCtx.closePath();
-        aCtx.fillStyle = `rgb(${clamp(baseR - 14, 0, 255)},${clamp(baseG - 14, 0, 255)},${clamp(baseB - 14, 0, 255)})`;
-        aCtx.fill();
-
-        aCtx.beginPath();
-        aCtx.arc(half, half, r1 - 2.1 * scale, a0 + gap * 1.35, a1 - gap * 1.35);
-        aCtx.arc(half, half, r0 + 2.1 * scale, a1 - gap * 1.35, a0 + gap * 1.35, true);
-        aCtx.closePath();
-        aCtx.fillStyle = `rgb(${baseR},${baseG},${baseB})`;
-        aCtx.fill();
-
-        const bv = 152 + Math.round((h - 0.5) * 32);
-        bCtx.beginPath();
-        bCtx.arc(half, half, r1 - 1.3 * scale, a0 + gap, a1 - gap);
-        bCtx.arc(half, half, r0 + 1.3 * scale, a1 - gap, a0 + gap, true);
-        bCtx.closePath();
-        bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-        bCtx.fill();
-
-        const bvCrown = clamp(bv + 20, 0, 224);
-        bCtx.beginPath();
-        bCtx.arc(half, half, r1 - 2.6 * scale, a0 + gap * 1.5, a1 - gap * 1.5);
-        bCtx.arc(half, half, r0 + 2.6 * scale, a1 - gap * 1.5, a0 + gap * 1.5, true);
-        bCtx.closePath();
-        bCtx.fillStyle = `rgb(${bvCrown},${bvCrown},${bvCrown})`;
-        bCtx.fill();
-
-        const rv = 166 + Math.round((h - 0.5) * 44);
-        rCtx.beginPath();
-        rCtx.arc(half, half, r1 - 1.2 * scale, a0 + gap, a1 - gap);
-        rCtx.arc(half, half, r0 + 1.2 * scale, a1 - gap, a0 + gap, true);
-        rCtx.closePath();
-        rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
-        rCtx.fill();
-      }
-    }
-
-    for (let i = 0; i < 11000; i += 1) {
-      const x = seededHash(i * 3.7) * size;
-      const y = seededHash(i * 9.1) * size;
-      const w = (1 + seededHash(i * 5.3) * 2.4) * scale;
-      const bright = seededHash(i * 13.1) > 0.52;
-      aCtx.fillStyle = bright ? 'rgba(235,222,202,0.06)' : 'rgba(28,24,22,0.08)';
-      aCtx.fillRect(x, y, w, w);
-      bCtx.fillStyle = bright ? 'rgba(220,220,220,0.09)' : 'rgba(55,55,55,0.09)';
-      bCtx.fillRect(x, y, w, w);
-    }
-
-    const brassRadii = [110, 232, 392, 476];
-    for (let i = 0; i < brassRadii.length; i += 1) {
-      const rad = brassRadii[i] * scale;
-      aCtx.beginPath();
-      aCtx.arc(half, half, rad, 0, Math.PI * 2);
-      aCtx.strokeStyle = 'rgba(66,58,52,0.72)';
-      aCtx.lineWidth = (i === 1 ? 10.5 : 7.5) * scale;
-      aCtx.stroke();
-
-      bCtx.beginPath();
-      bCtx.arc(half, half, rad, 0, Math.PI * 2);
-      bCtx.strokeStyle = '#a8a8a8';
-      bCtx.lineWidth = (i === 1 ? 10.5 : 7.5) * scale;
-      bCtx.stroke();
-
-      aCtx.beginPath();
-      aCtx.arc(half, half, rad, 0, Math.PI * 2);
-      aCtx.strokeStyle = i === 1 ? 'rgba(226,190,122,0.88)' : 'rgba(212,176,112,0.72)';
-      aCtx.lineWidth = (i === 1 ? 5.0 : 3.2) * scale;
-      aCtx.stroke();
-
-      rCtx.beginPath();
-      rCtx.arc(half, half, rad, 0, Math.PI * 2);
-      rCtx.strokeStyle = '#5c5c5c';
-      rCtx.lineWidth = 5.5 * scale;
-      rCtx.stroke();
-
-      bCtx.beginPath();
-      bCtx.arc(half, half, rad, 0, Math.PI * 2);
-      bCtx.strokeStyle = '#c8c8c8';
-      bCtx.lineWidth = 4.2 * scale;
-      bCtx.stroke();
-    }
-
-    for (let k = 0; k < 16; k += 1) {
-      const a = (k / 16) * Math.PI * 2;
-      const major = k % 4 === 0;
-      const rStart = (major ? 110 : 232) * scale;
-      const rEnd = (major ? 476 : 392) * scale;
-      const x0 = half + Math.cos(a) * rStart;
-      const y0 = half + Math.sin(a) * rStart;
-      const x1 = half + Math.cos(a) * rEnd;
-      const y1 = half + Math.sin(a) * rEnd;
-
-      bCtx.beginPath();
-      bCtx.moveTo(x0, y0);
-      bCtx.lineTo(x1, y1);
-      bCtx.strokeStyle = '#b4b4b4';
-      bCtx.lineWidth = (major ? 9.5 : 5.5) * scale;
-      bCtx.stroke();
-
-      aCtx.beginPath();
-      aCtx.moveTo(x0, y0);
-      aCtx.lineTo(x1, y1);
-      aCtx.strokeStyle = major ? 'rgba(226,190,124,0.80)' : 'rgba(198,164,104,0.40)';
-      aCtx.lineWidth = (major ? 4.2 : 2.2) * scale;
-      aCtx.stroke();
-
-      rCtx.beginPath();
-      rCtx.moveTo(x0, y0);
-      rCtx.lineTo(x1, y1);
-      rCtx.strokeStyle = '#686868';
-      rCtx.lineWidth = (major ? 5.5 : 3) * scale;
-      rCtx.stroke();
-
-      bCtx.beginPath();
-      bCtx.moveTo(x0, y0);
-      bCtx.lineTo(x1, y1);
-      bCtx.strokeStyle = '#c6c6c6';
-      bCtx.lineWidth = (major ? 4.0 : 2.2) * scale;
-      bCtx.stroke();
-    }
-
-    for (let k = 0; k < 8; k += 1) {
-      const a = (k / 8) * Math.PI * 2;
-      const tipR = (k % 2 === 0 ? 224 : 184) * scale;
-      aCtx.beginPath();
-      aCtx.moveTo(half + Math.cos(a - 0.14) * 116 * scale, half + Math.sin(a - 0.14) * 116 * scale);
-      aCtx.lineTo(half + Math.cos(a) * tipR, half + Math.sin(a) * tipR);
-      aCtx.lineTo(half + Math.cos(a + 0.14) * 116 * scale, half + Math.sin(a + 0.14) * 116 * scale);
-      aCtx.closePath();
-      aCtx.fillStyle = k % 2 === 0 ? 'rgba(224,186,118,0.34)' : 'rgba(186,156,108,0.20)';
-      aCtx.fill();
-      aCtx.strokeStyle = 'rgba(232,198,132,0.68)';
-      aCtx.lineWidth = 2.0 * scale;
-      aCtx.stroke();
-    }
-
-    const map = new THREE.CanvasTexture(aC);
-    map.colorSpace = THREE.SRGBColorSpace;
-    const normalMap = G.createNormalMapFromCanvas(bC, 2.25);
-    const heightMap = makeHeightTexture(bC, true);
-    const roughnessMap = new THREE.CanvasTexture(rC);
-    return { map, normalMap, heightMap, roughnessMap };
   }
 
   function createMarbleTextures(G) {
@@ -1491,14 +1300,6 @@
         color: '#ffffff',
         toneMapped: false
       }),
-      portalPad: new THREE.MeshBasicMaterial({
-        color: '#ffffff',
-        transparent: true,
-        opacity: 0.46,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        toneMapped: false
-      }),
       nicheRecess: new THREE.MeshBasicMaterial({
         map: nicheTex,
         side: THREE.DoubleSide,
@@ -1735,43 +1536,248 @@
     return group;
   }
 
+  function attachRadialCobbleShader(material) {
+    const prevCompile = material.onBeforeCompile;
+    const prevKey = typeof material.customProgramCacheKey === 'function'
+      ? material.customProgramCacheKey.bind(material)
+      : null;
+
+    material.customProgramCacheKey = function () {
+      const k = prevKey ? prevKey() : '';
+      return `${k}|aw_radial_cobble_v1`;
+    };
+
+    material.onBeforeCompile = function (shader, renderer) {
+      if (typeof prevCompile === 'function') prevCompile.call(material, shader, renderer);
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          [
+            '#include <common>',
+            'varying vec3 vAwCobbleWorld;',
+            'varying vec3 vAwCobbleTanX;',
+            'varying vec3 vAwCobbleTanZ;'
+          ].join('\n')
+        )
+        .replace(
+          '#include <begin_vertex>',
+          [
+            '#include <begin_vertex>',
+            'vAwCobbleWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+            'vAwCobbleTanX = normalize( ( viewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz );',
+            'vAwCobbleTanZ = normalize( ( viewMatrix * vec4( 0.0, 0.0, 1.0, 0.0 ) ).xyz );'
+          ].join('\n')
+        );
+
+      const cobbleFuncs = [
+        '#include <common>',
+        'varying vec3 vAwCobbleWorld;',
+        'varying vec3 vAwCobbleTanX;',
+        'varying vec3 vAwCobbleTanZ;',
+        'float awCobbleHash(vec2 p) {',
+        '  vec3 p3 = fract(vec3(p.xyx) * 0.1031);',
+        '  p3 += dot(p3, p3.yzx + 33.33);',
+        '  return fract((p3.x + p3.y) * p3.z);',
+        '}',
+        'float awCobbleNoise(vec2 p) {',
+        '  vec2 i = floor(p);',
+        '  vec2 f = fract(p);',
+        '  vec2 u = f * f * (3.0 - 2.0 * f);',
+        '  return mix(',
+        '    mix(awCobbleHash(i), awCobbleHash(i + vec2(1.0, 0.0)), u.x),',
+        '    mix(awCobbleHash(i + vec2(0.0, 1.0)), awCobbleHash(i + vec2(1.0, 1.0)), u.x),',
+        '    u.y',
+        '  );',
+        '}',
+        'struct AwCobbleSurface {',
+        '  vec3 albedo;',
+        '  float rough;',
+        '  float metal;',
+        '  float ao;',
+        '  vec2 normalXZ;',
+        '};',
+        'AwCobbleSurface awEvalRadialCobble(vec2 xz) {',
+        '  AwCobbleSurface s;',
+        '  float r = length(xz);',
+        '  float ang = atan(xz.y, xz.x);',
+        '  if (ang < 0.0) ang += 6.2831853;',
+        '  vec2 radDir = r > 1e-4 ? xz / r : vec2(1.0, 0.0);',
+        '  vec2 tanDir = vec2(-radDir.y, radDir.x);',
+        '  float fw = max(0.0012, length(fwidth(xz)));',
+        '  float aa = fw * 0.9;',
+        '  float detailAtten = 1.0 - smoothstep(0.012, 0.06, fw);',
+        '  float n1 = awCobbleNoise(xz * 3.8);',
+        '  float n2 = awCobbleNoise(xz * 11.5 + 17.3);',
+        '  float grain = ((n1 - 0.5) * 0.6 + (n2 - 0.5) * 0.4) * (0.35 + 0.65 * detailAtten);',
+        '  float n2x = awCobbleNoise((xz + vec2(0.015, 0.0)) * 11.5 + 17.3) - n2;',
+        '  float n2z = awCobbleNoise((xz + vec2(0.0, 0.015)) * 11.5 + 17.3) - n2;',
+        '  vec2 microSlope = vec2(-n2x, -n2z) * 1.15 * detailAtten;',
+        '  vec3 groutCol = vec3(0.022, 0.018, 0.016);',
+        '  float innerR = 2.62;',
+        '  float outerR = 14.16;',
+        '  float ringCount = 36.0;',
+        '  float ringStep = (outerR - innerR) / ringCount;',
+        '  float ringPos = (r - innerR) / ringStep;',
+        '  float ri = clamp(floor(ringPos), 0.0, ringCount - 1.0);',
+        '  float rf = ringPos - ri;',
+        '  float midR = innerR + (ri + 0.5) * ringStep;',
+        '  float segs = max(36.0, floor((6.2831853 * midR) / 0.44 + 0.5));',
+        '  float phase = mod(ri, 2.0) * (3.14159265 / segs);',
+        '  float aShift = mod(ang - phase + 6.2831853, 6.2831853);',
+        '  float segPos = aShift * (segs / 6.2831853);',
+        '  float si = floor(segPos);',
+        '  float sf = fract(segPos);',
+        '  float cellR = ringStep;',
+        '  float cellT = (6.2831853 * midR) / segs;',
+        '  vec2 cellP = vec2((rf - 0.5) * cellR, (sf - 0.5) * cellT);',
+        '  float groutHalf = 0.012;',
+        '  float cornerR = 0.022;',
+        '  vec2 halfB = max(vec2(0.01), vec2(cellR * 0.5, cellT * 0.5) - groutHalf - cornerR);',
+        '  vec2 q = abs(cellP) - halfB;',
+        '  float boxD = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - cornerR;',
+        '  float inRingBand = step(innerR - 0.02, r) * step(r, outerR + 0.02);',
+        '  float stoneMask = (1.0 - smoothstep(-aa, aa, boxD)) * inRingBand;',
+        '  float distIn = max(0.0, -boxD);',
+        '  float bevelW = 0.028;',
+        '  float bevelT = clamp(distIn / bevelW, 0.0, 1.0);',
+        '  float bevelSlope = 6.0 * bevelT * (1.0 - bevelT) * stoneMask * (1.0 - smoothstep(0.022, 0.085, fw));',
+        '  vec2 gradP = (q.x > 0.0 || q.y > 0.0) ? normalize(max(q, 0.0) + 1e-5) : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));',
+        '  gradP *= sign(cellP);',
+        '  vec2 stoneNormalXZ = (gradP.x * radDir + gradP.y * tanDir) * (bevelSlope * 0.58);',
+        '  float h1 = awCobbleHash(vec2(ri * 1.37 + 3.1, si * 0.73 + 5.7));',
+        '  float h2 = awCobbleHash(vec2(ri * 2.11 + 11.3, si * 1.19 + 2.9));',
+        '  float h3 = awCobbleHash(vec2(ri * 0.53 + 19.7, si * 1.91 + 8.3));',
+        '  vec3 stoneCol = vec3(',
+        '    0.158 + (h1 - 0.5) * 0.052 + (h2 - 0.5) * 0.024 - (h3 - 0.5) * 0.012,',
+        '    0.132 + (h1 - 0.5) * 0.044 + (h2 - 0.5) * 0.012,',
+        '    0.112 + (h1 - 0.5) * 0.036 - (h2 - 0.5) * 0.010 + (h3 - 0.5) * 0.018',
+        '  );',
+        '  stoneCol *= (0.91 + 0.09 * smoothstep(0.0, bevelW, distIn));',
+        '  stoneCol *= (1.0 + grain * 0.16);',
+        '  vec2 tiltXZ = vec2(h2 - 0.5, h3 - 0.5) * 0.055 * stoneMask;',
+        '  float stoneRough = clamp(0.64 + (h1 - 0.5) * 0.14 - grain * 0.08, 0.42, 0.90);',
+        '  float creviceAo = mix(0.46, 1.0, smoothstep(-0.008, bevelW * 0.85, -boxD));',
+        '  float outerRimMask = 1.0 - inRingBand;',
+        '  vec3 rimStoneCol = vec3(0.145, 0.125, 0.108) * (1.0 + grain * 0.14);',
+        '  s.albedo = mix(groutCol, stoneCol, stoneMask);',
+        '  s.albedo = mix(s.albedo, rimStoneCol, outerRimMask);',
+        '  s.rough = mix(0.92, stoneRough, stoneMask);',
+        '  s.rough = mix(s.rough, 0.72, outerRimMask);',
+        '  s.metal = 0.04;',
+        '  s.ao = mix(creviceAo, 0.95, outerRimMask);',
+        '  s.normalXZ = stoneNormalXZ + (microSlope + tiltXZ) * (stoneMask + outerRimMask * 0.7);',
+        '  float spokeCount = 16.0;',
+        '  float spokeStep = 6.2831853 / spokeCount;',
+        '  float spokeIdx = floor(ang / spokeStep + 0.5);',
+        '  float spokeAng = spokeIdx * spokeStep;',
+        '  float dSpoke = abs(sin(ang - spokeAng)) * r;',
+        '  float isCardinal = step(abs(mod(spokeIdx, 4.0)), 0.1);',
+        '  float spokeHalfW = mix(0.055, 0.105, isCardinal);',
+        '  float inSpokeLen = smoothstep(2.90, 3.05, r) * (1.0 - smoothstep(13.55, 13.70, r));',
+        '  float spokeBorder = (1.0 - smoothstep(spokeHalfW + 0.018 - aa, spokeHalfW + 0.018 + aa, dSpoke)) * inSpokeLen;',
+        '  float spokeCore = (1.0 - smoothstep(spokeHalfW - aa, spokeHalfW + aa, dSpoke)) * inSpokeLen;',
+        '  vec3 spokeCol = mix(vec3(0.24, 0.21, 0.18), vec3(0.38, 0.30, 0.20), isCardinal) * (1.0 + grain * 0.10);',
+        '  s.albedo = mix(s.albedo, vec3(0.032, 0.028, 0.025), spokeBorder * 0.72);',
+        '  s.albedo = mix(s.albedo, spokeCol, spokeCore);',
+        '  s.rough = mix(s.rough, mix(0.56, 0.44, isCardinal), spokeCore);',
+        '  s.metal = mix(s.metal, mix(0.14, 0.32, isCardinal), spokeCore);',
+        '  s.ao = mix(s.ao, 0.94, spokeCore);',
+        '  s.normalXZ = mix(s.normalXZ, microSlope * 0.4, spokeCore);',
+        '  float brassRadii[4];',
+        '  brassRadii[0] = 3.14;',
+        '  brassRadii[1] = 6.62;',
+        '  brassRadii[2] = 11.18;',
+        '  brassRadii[3] = 13.58;',
+        '  for (int bi = 0; bi < 4; bi++) {',
+        '    float br = brassRadii[bi];',
+        '    float dr = r - br;',
+        '    float adr = abs(dr);',
+        '    float isWide = bi == 1 ? 1.0 : 0.0;',
+        '    float frameW = mix(0.105, 0.15, isWide);',
+        '    float inlayW = mix(0.048, 0.072, isWide);',
+        '    float frameM = 1.0 - smoothstep(frameW - aa, frameW + aa, adr);',
+        '    float inlayM = 1.0 - smoothstep(inlayW - aa, inlayW + aa, adr);',
+        '    float grooveM = frameM * (1.0 - inlayM);',
+        '    s.albedo = mix(s.albedo, vec3(0.045, 0.038, 0.034), grooveM * 0.85);',
+        '    s.rough = mix(s.rough, 0.84, grooveM);',
+        '    s.ao = mix(s.ao, 0.62, grooveM);',
+        '    vec3 brassCol = mix(vec3(0.58, 0.39, 0.16), vec3(0.68, 0.48, 0.19), isWide) * (1.0 + grain * 0.06);',
+        '    s.albedo = mix(s.albedo, brassCol, inlayM);',
+        '    s.rough = mix(s.rough, 0.30, inlayM);',
+        '    s.metal = mix(s.metal, 0.72, inlayM);',
+        '    s.ao = mix(s.ao, 1.0, inlayM);',
+        '    float edgeSign = sign(dr) * (1.0 - smoothstep(0.02, 0.06, abs(adr - inlayW))) * (1.0 - smoothstep(0.025, 0.09, fw));',
+        '    s.normalXZ = mix(s.normalXZ, radDir * (edgeSign * 0.32), frameM);',
+        '  }',
+        '  return s;',
+        '}'
+      ].join('\n');
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', cobbleFuncs)
+        .replace(
+          '#include <map_fragment>',
+          [
+            '#include <map_fragment>',
+            'AwCobbleSurface awCobble = awEvalRadialCobble( vAwCobbleWorld.xz );',
+            'diffuseColor.rgb = awCobble.albedo;'
+          ].join('\n')
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          [
+            '#include <roughnessmap_fragment>',
+            'roughnessFactor = awCobble.rough;'
+          ].join('\n')
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          [
+            '#include <metalnessmap_fragment>',
+            'metalnessFactor = awCobble.metal;'
+          ].join('\n')
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          [
+            '#include <normal_fragment_maps>',
+            'vec3 awCobblePerturb = normalize( vAwCobbleTanX ) * awCobble.normalXZ.x + normalize( vAwCobbleTanZ ) * awCobble.normalXZ.y;',
+            'normal = normalize( normal + awCobblePerturb );'
+          ].join('\n')
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          [
+            '#include <lights_fragment_end>',
+            'reflectedLight.indirectDiffuse *= awCobble.ao;',
+            'reflectedLight.indirectSpecular *= mix( 0.45, 1.0, awCobble.ao );',
+            'reflectedLight.directDiffuse *= mix( 0.65, 1.0, awCobble.ao );'
+          ].join('\n')
+        );
+    };
+
+    material.needsUpdate = true;
+    return material;
+  }
+
   function createTerracesAndFloors(G, ctrl, mats, merger) {
     const group = new THREE.Group();
-    const cobble = createCobblestoneTextures(G);
     const marble = createMarbleTextures(G);
     const featuredFloor = createFeaturedFloorTextures(G);
     const cobbleDetail = createStoneDetailTextures(G, 'cobble');
-    const marbleDetail = createStoneDetailTextures(G, 'marble');
-    const featuredDetail = createStoneDetailTextures(G, 'featured');
     const threshTex = createThresholdTexture(G, 'rgba(110,232,255,0.45)');
     const eastThreshTex = createThresholdTexture(G, 'rgba(92,238,180,0.48)');
 
     const mainFloorMat = ctrl.createMaterial({
-      map: cobble.map,
-      normalMap: cobble.normalMap,
-      normalScale: new THREE.Vector2(0.88, 0.88),
-      roughnessMap: cobble.roughnessMap,
-      roughness: 0.78,
-      metalness: 0.12,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.42,
-      envMapIntensity: 1.05,
-      detail: {
-        map: cobbleDetail.map,
-        normalMap: cobbleDetail.normalMap,
-        worldScale: 0.85,
-        colorStrength: 0.26,
-        roughnessStrength: 0.22,
-        normalStrength: 0.38
-      },
-      parallax: {
-        heightMap: cobble.heightMap,
-        scale: 0.0015,
-        maxDist: 20,
-        selfShadow: 0.34,
-        lightDir: SUN_DIR
-      }
+      color: '#ffffff',
+      roughness: 0.72,
+      metalness: 0.08,
+      clearcoat: 0.06,
+      clearcoatRoughness: 0.48,
+      envMapIntensity: 0.78
     });
+    attachRadialCobbleShader(mainFloorMat);
     const mainGeo = createMultiClippedDiscGeometry(MAIN_RADIUS, -SEAM_Z, FEATURED_SEAM_X);
     const mainDisc = new THREE.Mesh(mainGeo, mainFloorMat);
     mainDisc.rotation.x = -Math.PI * 0.5;
@@ -1783,28 +1789,13 @@
     const avatarFloorMat = ctrl.createMaterial({
       map: marble.map,
       normalMap: marble.normalMap,
-      normalScale: new THREE.Vector2(0.85, 0.85),
+      normalScale: new THREE.Vector2(0.75, 0.75),
       roughnessMap: marble.roughnessMap,
-      roughness: 0.44,
-      metalness: 0.24,
-      clearcoat: 0.68,
-      clearcoatRoughness: 0.16,
-      envMapIntensity: 0.92,
-      detail: {
-        map: marbleDetail.map,
-        normalMap: marbleDetail.normalMap,
-        worldScale: 0.65,
-        colorStrength: 0.14,
-        roughnessStrength: 0.16,
-        normalStrength: 0.16
-      },
-      parallax: {
-        heightMap: marble.heightMap,
-        scale: 0.0016,
-        maxDist: 18,
-        selfShadow: 0.24,
-        lightDir: SUN_DIR
-      }
+      roughness: 0.46,
+      metalness: 0.22,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.22,
+      envMapIntensity: 0.85
     });
     const avatarCutY = -(SEAM_Z - AVATAR_CENTER_Z);
     const avatarGeo = createClippedDiscGeometry(AVATAR_RADIUS, avatarCutY, false);
@@ -1818,28 +1809,13 @@
     const featuredFloorMat = ctrl.createMaterial({
       map: featuredFloor.map,
       normalMap: featuredFloor.normalMap,
-      normalScale: new THREE.Vector2(0.86, 0.86),
+      normalScale: new THREE.Vector2(0.76, 0.76),
       roughnessMap: featuredFloor.roughnessMap,
       roughness: 0.48,
-      metalness: 0.22,
-      clearcoat: 0.48,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 0.96,
-      detail: {
-        map: featuredDetail.map,
-        normalMap: featuredDetail.normalMap,
-        worldScale: 0.72,
-        colorStrength: 0.16,
-        roughnessStrength: 0.18,
-        normalStrength: 0.18
-      },
-      parallax: {
-        heightMap: featuredFloor.heightMap,
-        scale: 0.0016,
-        maxDist: 18,
-        selfShadow: 0.26,
-        lightDir: SUN_DIR
-      }
+      metalness: 0.20,
+      clearcoat: 0.36,
+      clearcoatRoughness: 0.26,
+      envMapIntensity: 0.86
     });
     const featuredCutX = FEATURED_SEAM_X - FEATURED_CENTER_X;
     const featuredGeo = createEastClippedDiscGeometry(FEATURED_RADIUS, featuredCutX);
@@ -1861,17 +1837,10 @@
       detail: {
         map: cobbleDetail.map,
         normalMap: cobbleDetail.normalMap,
-        worldScale: 0.85,
-        colorStrength: 0.2,
-        roughnessStrength: 0.18,
-        normalStrength: 0.35
-      },
-      parallax: {
-        heightMap: threshTex.heightMap,
-        scale: 0.0026,
-        maxDist: 16,
-        selfShadow: 0.24,
-        lightDir: SUN_DIR
+        worldScale: 1.4,
+        colorStrength: 0.08,
+        roughnessStrength: 0.08,
+        normalStrength: 0.06
       }
     });
     const threshDeck = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 2.2), threshMat);
@@ -1892,17 +1861,10 @@
       detail: {
         map: cobbleDetail.map,
         normalMap: cobbleDetail.normalMap,
-        worldScale: 0.85,
-        colorStrength: 0.2,
-        roughnessStrength: 0.18,
-        normalStrength: 0.35
-      },
-      parallax: {
-        heightMap: eastThreshTex.heightMap,
-        scale: 0.0026,
-        maxDist: 16,
-        selfShadow: 0.24,
-        lightDir: SUN_DIR
+        worldScale: 1.4,
+        colorStrength: 0.08,
+        roughnessStrength: 0.08,
+        normalStrength: 0.06
       }
     });
     const eastThreshDeck = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 2.2), eastThreshMat);
@@ -2644,11 +2606,6 @@
         receiveShadow: false,
         color: p.color
       });
-      addInstLocal(batcher, archMat, geos.portalPad, mats.portalPad, 0, 0.012, 0, -Math.PI * 0.5, 0, 0, 1.01, 1.01, 1, {
-        castShadow: false,
-        receiveShadow: false,
-        color: p.color
-      });
     }
   }
 
@@ -2876,11 +2833,6 @@
         contactAo.add(bp.x, 0.006, bp.z, 0.65, 0.65, 0, 'round');
       }
 
-      addInstLocal(batcher, frameMat, geos.portalPad, mats.portalPad, 0, 0.012, 0, -Math.PI * 0.5, 0, 0, 0.98, 0.98, 1, {
-        castShadow: false,
-        receiveShadow: false,
-        color: p.color
-      });
     }
 
     const nicheAngles = [88, -73];
@@ -3169,11 +3121,6 @@
         slotAo.add(bp.x, 0.006, bp.z, 0.65, 0.65, 0, 'round');
       }
 
-      addInstLocal(slotBatcher, frameMat, geos.portalPad, mats.portalPad, 0, 0.012, 0, -Math.PI * 0.5, 0, 0, 0.98, 0.98, 1, {
-        castShadow: false,
-        receiveShadow: false,
-        color: site.color
-      });
 
       const el = document.createElement('a-entity');
       el.className = 'aw-featured-portal';
@@ -3466,15 +3413,15 @@
 
         ctrl.createShadowRig({
           direction: SUN_DIR,
-          distance: 32,
+          distance: 34,
           color: '#ffca88',
-          intensity: 2.25,
-          halfSize: 17,
+          intensity: 2.35,
+          halfSize: 22,
           near: 2,
-          far: 74,
+          far: 80,
           bias: -0.00035,
-          normalBias: 0.028,
-          radius: 2.6,
+          normalBias: 0.024,
+          radius: 2.4,
           followTarget: '#rig',
           anchor: [0, 0, 0]
         });
