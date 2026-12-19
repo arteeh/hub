@@ -28,18 +28,12 @@ function runHealthcheck() {
   req.end();
 }
 
-const allowed = new Map([
-  [
-    process.env.HUB_ORIGIN || 'https://arteeh.com',
-    new Set(['hub', 'town-square', 'avatars-hub', 'avatars-100avatars', 'avatars-vrmc', 'avatars-commons'])
-  ],
-  [process.env.GREENHOUSE_ORIGIN || 'https://greenhouse.arteeh.com', new Set(['greenhouse'])],
-  ['https://greenhouse.a-worlds.org', new Set(['greenhouse'])],
-  ['https://square.a-worlds.org', new Set(['town-square'])],
-  ['https://100avatars.a-worlds.org', new Set(['avatars-100avatars'])],
-  ['https://vrmc.a-worlds.org', new Set(['avatars-vrmc'])],
-  ['https://commons.a-worlds.org', new Set(['avatars-commons'])]
-]);
+const allowed = new Map([[process.env.HUB_ORIGIN || 'https://arteeh.com', new Set(['hub'])]]);
+const stunUrls = (process.env.STUN_URLS || 'stun:stun.cloudflare.com:3478')
+  .split(',')
+  .map((part) => part.trim())
+  .filter((part) => /^stuns?:[^\s\p{Cc}]+$/iu.test(part));
+const resolvedStunUrls = stunUrls.length > 0 ? stunUrls : ['stun:stun.cloudflare.com:3478'];
 const capacity = 40;
 
 const MAX_PORTALS_PER_ROOM = 24;
@@ -399,7 +393,7 @@ async function startServer() {
     const username = Math.floor(Date.now() / 1000 + 3600) + ':' + conn.getEasyrtcid();
     const host = process.env.TURN_HOST || 'turn.arteeh.com';
     next(null, [
-      { urls: ['stun:' + host + ':3478'] },
+      { urls: resolvedStunUrls },
       {
         urls: ['turn:' + host + ':3478?transport=udp', 'turn:' + host + ':3478?transport=tcp'],
         username,
