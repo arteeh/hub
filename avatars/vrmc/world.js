@@ -259,7 +259,10 @@
 
     const cols = 4;
     const rows = 6;
-    for (const [ctx, color] of [[aCtx, '#342217'], [eCtx, '#000000']]) {
+    for (const [ctx, color] of [
+      [aCtx, '#342217'],
+      [eCtx, '#000000']
+    ]) {
       ctx.fillStyle = color;
       for (let i = 0; i <= cols; i++) {
         ctx.fillRect(i * (size / cols) - 4, 0, 8, size);
@@ -784,13 +787,19 @@
     const unitPlane = new THREE.PlaneGeometry(1, 1);
     const eastShojiZs = [-3.6, -0.5, 2.6, 5.4];
     eastShojiZs.forEach((z) => {
-      batcher.add(unitPlane, shojiMat, ROOM_W * 0.5 - 0.07, 2.62, z, 0, -Math.PI / 2, 0, 2.65, 3.1, 1, { castShadow: false, receiveShadow: true });
+      batcher.add(unitPlane, shojiMat, ROOM_W * 0.5 - 0.07, 2.62, z, 0, -Math.PI / 2, 0, 2.65, 3.1, 1, {
+        castShadow: false,
+        receiveShadow: true
+      });
       addShojiMullions(batcher, unitBox, cedarMat, ROOM_W * 0.5 - 0.07, 2.62, z, 2.65, 3.1, -1);
     });
 
     const westShojiZs = [-4.6, 1.5, 4.7];
     westShojiZs.forEach((z) => {
-      batcher.add(unitPlane, shojiMat, -ROOM_W * 0.5 + 0.07, 2.62, z, 0, Math.PI / 2, 0, 2.55, 3.1, 1, { castShadow: false, receiveShadow: true });
+      batcher.add(unitPlane, shojiMat, -ROOM_W * 0.5 + 0.07, 2.62, z, 0, Math.PI / 2, 0, 2.55, 3.1, 1, {
+        castShadow: false,
+        receiveShadow: true
+      });
       addShojiMullions(batcher, unitBox, cedarMat, -ROOM_W * 0.5 + 0.07, 2.62, z, 2.55, 3.1, 1);
     });
 
@@ -917,7 +926,13 @@
       leaf: leafGeo
     };
     const bambooMats = {
-      stalk: ctrl.createMaterial({ color: '#456838', roughness: 0.44, metalness: 0.04, clearcoat: 0.2, clearcoatRoughness: 0.35 }),
+      stalk: ctrl.createMaterial({
+        color: '#456838',
+        roughness: 0.44,
+        metalness: 0.04,
+        clearcoat: 0.2,
+        clearcoatRoughness: 0.35
+      }),
       node: ctrl.createMaterial({ color: '#6b8c4e', roughness: 0.55 }),
       leaf: ctrl.createMaterial({
         color: '#4c7a3d',
@@ -989,14 +1004,17 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
 
-    return new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.056,
-      map: new THREE.CanvasTexture(c),
-      vertexColors: true,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    }));
+    return new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        size: 0.056,
+        map: new THREE.CanvasTexture(c),
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
   }
 
   AFRAME.registerComponent('vrmc-atelier-world', {
@@ -1009,12 +1027,14 @@
       const setup = () => {
         if (built) return;
         built = true;
-        const ctrl = G.getController(sceneEl) || G.attach(sceneEl, {
-          quality: 'auto',
-          toneMapping: 'agx',
-          exposure: 1.05,
-          envIntensity: 1.1
-        });
+        const ctrl =
+          G.getController(sceneEl) ||
+          G.attach(sceneEl, {
+            quality: 'auto',
+            toneMapping: 'agx',
+            exposure: 1.05,
+            envIntensity: 1.1
+          });
 
         ctrl.setEnvironment({
           zenith: '#2b2448',
@@ -1060,11 +1080,7 @@
         const portals = sceneEl.components && sceneEl.components['aw-portals'];
         if (portals) {
           portals.validate = ({ x, y, z }) =>
-            Math.abs(y) < 0.5 &&
-            Math.abs(x) <= 4.0 &&
-            z >= -3.6 &&
-            z <= 4.6 &&
-            Math.hypot(x, z - 3.6) >= 2.0;
+            Math.abs(y) < 0.5 && Math.abs(x) <= 4.0 && z >= -3.6 && z <= 4.6 && Math.hypot(x, z - 3.6) >= 2.0;
         }
         const stands = sceneEl.querySelectorAll('[aw-avatar-stand]');
         for (const stand of stands) {

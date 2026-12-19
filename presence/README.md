@@ -1,4 +1,5 @@
 # Hub and Greenhouse multiplayer
+
 Both static sites use Networked-Aframe’s easyrtc adapter only. Socket.IO remains
 the EasyRTC signaling transport; direct WebRTC data channels carry avatar poses.
 Peers may see each other’s public IP. Microphone and camera are disabled.

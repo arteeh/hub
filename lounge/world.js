@@ -117,8 +117,14 @@
     text(c, 'CONTROLS', 1090, 108, 94);
     path(c, amber, 11, 666, 103, 751, 103);
     path(c, amber, 11, 709, 60, 709, 145);
-    const labels = [['WASD', 'Move'], ['Mouse', 'Look'], ['SPACE', 'Jump'], ['M', 'Menu'], ['V', 'Mic']];
-    const xAt = i => 492 + i * 334;
+    const labels = [
+      ['WASD', 'Move'],
+      ['Mouse', 'Look'],
+      ['SPACE', 'Jump'],
+      ['M', 'Menu'],
+      ['V', 'Mic']
+    ];
+    const xAt = (i) => 492 + i * 334;
     for (let row = 0; row < 3; row++) {
       const y = 321 + row * 340;
       box(c, 48, y - 124, 1952, 312, 36, '#09212a99');
@@ -153,9 +159,24 @@
           oval(c, body, y - 37, 59, 61, color, 8);
           oval(c, body - sign * 21, y - 38, 17, 17, i < 2 ? color : '#68808a');
           for (const side of [-1, 1]) {
-            oval(c, body + sign * 21, y - 38 + side * 19, 12, 12, (i >= 2 && (i === 3 ? -1 : 1) === side) ? color : '#68808a');
+            oval(
+              c,
+              body + sign * 21,
+              y - 38 + side * 19,
+              12,
+              12,
+              i >= 2 && (i === 3 ? -1 : 1) === side ? color : '#68808a'
+            );
           }
-          path(c, color, 6, i < 2 ? body - sign * 21 : body + sign * 21, y - (i < 2 ? 38 : i === 3 ? 57 : 19), x + sign * 30, y - 2);
+          path(
+            c,
+            color,
+            6,
+            i < 2 ? body - sign * 21 : body + sign * 21,
+            y - (i < 2 ? 38 : i === 3 ? 57 : 19),
+            x + sign * 30,
+            y - 2
+          );
           oval(c, x + sign * 73, y - 2, 52, 52, color);
           text(c, ['L', 'R', 'A', 'Y', 'X'][i], x + sign * 73, y, 68, ink);
         } else if (i === 0) {
@@ -263,15 +284,15 @@
     const G = window.AWorldsGraphics || null;
     let seed = 164;
     const random = () => {
-      seed = seed * 16807 % 2147483647;
+      seed = (seed * 16807) % 2147483647;
       return seed / 2147483647;
     };
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const registerTex = tex => {
+    const registerTex = (tex) => {
       if (ctrl && tex) ctrl.registerTexture(tex);
       return tex;
     };
-    const makeMat = spec => (ctrl ? ctrl.createMaterial(spec) : new T.MeshStandardMaterial(spec));
+    const makeMat = (spec) => (ctrl ? ctrl.createMaterial(spec) : new T.MeshStandardMaterial(spec));
     const lit = (color, options = {}) => new T.MeshBasicMaterial({ color, ...options });
 
     function grain(color, kind, repeatX, repeatY, opts = {}) {
@@ -313,8 +334,8 @@
           const staggerY = (y + plankX * 187) % 512;
           const plankY = Math.floor((y + plankX * 187) / 512);
           const boardHash = Math.sin((plankX * 19.37 + plankY * 73.13) * 1.7) * 0.5 + 0.5;
-          const wave = x + Math.cos(y * pi / 128) * 2 + 5 * Math.sin(x / 8 + Math.cos(y * pi / 256));
-          const rings = Math.sin(wave * pi / 4) * 0.58 + Math.cos(wave * pi / 16) * 0.42;
+          const wave = x + Math.cos((y * pi) / 128) * 2 + 5 * Math.sin(x / 8 + Math.cos((y * pi) / 256));
+          const rings = Math.sin((wave * pi) / 4) * 0.58 + Math.cos((wave * pi) / 16) * 0.42;
 
           const dx = Math.min(x % 64, 64 - (x % 64));
           const dy = Math.min(staggerY, 512 - staggerY);
@@ -331,17 +352,18 @@
           const faceRough = 158 + rings * 20 + (0.5 - boardHash) * 18 + n * 12;
           rv = 248 + (faceRough - 248) * bevel;
         } else if (kind === 'plaster') {
-          const sx = x * tau / w;
-          const sy = y * tau / h;
-          const trowel = Math.sin(sx * 2 + Math.cos(sy * 2) * 1.3) * 0.48
-            + Math.cos(sy * 3 - sx + Math.sin(sx * 4) * 0.5) * 0.34
-            + Math.sin((sx + sy) * 6) * 0.18;
+          const sx = (x * tau) / w;
+          const sy = (y * tau) / h;
+          const trowel =
+            Math.sin(sx * 2 + Math.cos(sy * 2) * 1.3) * 0.48 +
+            Math.cos(sy * 3 - sx + Math.sin(sx * 4) * 0.5) * 0.34 +
+            Math.sin((sx + sy) * 6) * 0.18;
           val = 232 + trowel * 14 + n * 10;
           hv = 156 + trowel * 52 + n * 14;
           rv = 216 - trowel * 18 + n * 16;
         } else if (kind === 'wool') {
-          const sx = x * tau / 16;
-          const sy = y * tau / 16;
+          const sx = (x * tau) / 16;
+          const sy = (y * tau) / 16;
           const weave = Math.sin(sx) * Math.cos(sy) * 0.65 + (((x + y) % 5) - 2) * 0.12;
           val = 226 - ((x + y) % 5) * 6 + weave * 10 + n * 10;
           hv = 158 + weave * 56 + n * 14;
@@ -534,8 +556,14 @@
       root.add(mesh);
       return mesh;
     }
-    const shine = registerTex(paint(256, 256, c => glow(c, 128, 128, 128, '#ffb444ce')));
-    const halo = lit(white, { map: shine, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const shine = registerTex(paint(256, 256, (c) => glow(c, 128, 128, 128, '#ffb444ce')));
+    const halo = lit(white, {
+      map: shine,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false
+    });
     const contactBatch = G ? G.createContactShadowBatch({ opacity: 0.44, color: '#140707' }) : null;
     const shade = contactBatch ? null : lit('#140707', { map: shine, transparent: true, depthWrite: false });
     function contact(x, z, w, h) {
@@ -543,7 +571,15 @@
       else sheet(shade, x, 0.005, z, w, h, 0, -pi / 2);
     }
     function aura(x, y, z, r) {
-      const sprite = new T.Sprite(new T.SpriteMaterial({ map: shine, blending: T.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+      const sprite = new T.Sprite(
+        new T.SpriteMaterial({
+          map: shine,
+          blending: T.AdditiveBlending,
+          transparent: true,
+          depthWrite: false,
+          toneMapped: false
+        })
+      );
       sprite.position.set(x, y, z);
       sprite.scale.setScalar(r);
       root.add(sprite);
@@ -594,10 +630,12 @@
     }
 
     function windowMap(moon) {
-      const map = registerTex(paint(512, 768, (c, w, h) => {
-        c.scale(w / 768, h / 1024);
-        sky(c, 768, 1024, moon ? 'moon' : 'stars');
-      }));
+      const map = registerTex(
+        paint(512, 768, (c, w, h) => {
+          c.scale(w / 768, h / 1024);
+          sky(c, 768, 1024, moon ? 'moon' : 'stars');
+        })
+      );
       return lit(white, { map, toneMapped: false });
     }
     const night = lit(white, { map: registerTex(paint(1536, 1536, sky)), toneMapped: false });
@@ -617,7 +655,9 @@
       block(gold, sign * 4.8, 4.1, -0.42, 0.022, 0.027, 11);
       for (let j = 0; j < 65; j++) {
         block(walnut, sign * 4.953, 0.62, 4.92 - j * 0.16, 0.084, 1.24, 0.136);
-        if (sign === 1 || Math.abs(j * 0.16 - 5) > 1.4) block(walnut, j * 0.16 - 5, 0.62, sign === 1 ? 4.96 : -5.36, 0.136, 1.24, 0.08);
+        if (sign === 1 || Math.abs(j * 0.16 - 5) > 1.4) {
+          block(walnut, j * 0.16 - 5, 0.62, sign === 1 ? 4.96 : -5.36, 0.136, 1.24, 0.08);
+        }
       }
       for (const y of [0.09, 1.22]) {
         block(dark, sign * 4.94, y, -0.26, 0.125, 0.14, 10.52);
@@ -637,20 +677,22 @@
     block(plaster, 0, 2.3, 5.05, 10, 4.65, 0.1);
     for (const z of [-5.23, 4.8]) block(walnut, 0, 4.18, z, 10, 0.21, 0.24);
 
-    const rugMap = registerTex(paint(1024, 1024, c => {
-      box(c, 0, 0, 1024, 1024, 0, '#b45339');
-      for (const j of [16, 34, 110, 125]) box(c, j, j, 1024 - j * 2, 1024 - j * 2, 1, '#ffe5ae', 7);
-      for (let k = 0; k < 4; k++) {
-        for (let j = 1; j <= 13; j++) {
-          const x = j * 68 + 36;
-          path(c, white, 6, x - 27, 73, x, 50, x + 27, 73, x, 96, x - 27, 73);
+    const rugMap = registerTex(
+      paint(1024, 1024, (c) => {
+        box(c, 0, 0, 1024, 1024, 0, '#b45339');
+        for (const j of [16, 34, 110, 125]) box(c, j, j, 1024 - j * 2, 1024 - j * 2, 1, '#ffe5ae', 7);
+        for (let k = 0; k < 4; k++) {
+          for (let j = 1; j <= 13; j++) {
+            const x = j * 68 + 36;
+            path(c, white, 6, x - 27, 73, x, 50, x + 27, 73, x, 96, x - 27, 73);
+          }
+          path(c, '#e78a61', 12, 145, 330, 330, 145, 145, 145, 145, 330);
+          c.translate(1024, 0);
+          c.rotate(pi / 2);
         }
-        path(c, '#e78a61', 12, 145, 330, 330, 145, 145, 145, 145, 330);
-        c.translate(1024, 0);
-        c.rotate(pi / 2);
-      }
-      for (let y = 0; y < 1024; y += 4) path(c, '#3319112b', 1, 0, y, 1024, y);
-    }));
+        for (let y = 0; y < 1024; y += 4) path(c, '#3319112b', 1, 0, y, 1024, y);
+      })
+    );
     const rugMat = makeMat({
       color: '#f2dfd2',
       map: rugMap,
@@ -663,12 +705,18 @@
     });
     sheet(rugMat, 0, 0.008, 1, 4.8, 4.8, 0, -pi / 2, { cast: false, receive: true });
 
-    for (const [radius, material, z] of [[1.82, walnut, -4.92], [1.695, brass, -4.89], [1.58, stone, -4.84], [1.46, dark, -4.81], [1.34, gold, -4.8]]) {
+    for (const [radius, material, z] of [
+      [1.82, walnut, -4.92],
+      [1.695, brass, -4.89],
+      [1.58, stone, -4.84],
+      [1.46, dark, -4.81],
+      [1.34, gold, -4.8]
+    ]) {
       stamp(arch, material, 0, 2.24, z, radius, radius, 1);
       for (const s of [-1, 1]) block(material, s * radius * 0.97, 1.12, z - 0.18, radius * 0.06, 2.24, 0.36);
     }
     for (let j = 0; j <= 18; j++) {
-      const a = pi * j / 18;
+      const a = (pi * j) / 18;
       block(brass, Math.cos(a) * 1.93, 2.24 + Math.sin(a) * 1.93, -4.93, j % 2 ? 0.19 : 0.32, 0.044, 0.08, 0, a);
     }
     orb(lamps, 0, 3.48, -4.75, 0.081, 0.081, 0.081);
@@ -707,13 +755,15 @@
     drum(brass, -3.65, 0.88, 4.2, 0.032, 1.7);
     lamp(-3.65, 1.73, 4.2, 0.29, false);
     contact(-3.65, 4.2, 1.2, 1.2);
-    const leaves = ['#155049', '#567e40', '#30724d', '#88a85b'].map(col => makeMat({
-      color: col,
-      roughness: 0.58,
-      metalness: 0.02,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.45
-    }));
+    const leaves = ['#155049', '#567e40', '#30724d', '#88a85b'].map((col) =>
+      makeMat({
+        color: col,
+        roughness: 0.58,
+        metalness: 0.02,
+        clearcoat: 0.22,
+        clearcoatRoughness: 0.45
+      })
+    );
     function plant(x, z, height) {
       contact(x, z, height * 0.82, height * 0.52);
       const h = height;
@@ -725,7 +775,17 @@
         const a = i * 2.4;
         const b = i / 39;
         const d = (0.157 - b * 0.098) * h;
-        orb(leaves[i % 4], x + d * Math.cos(a), h * (0.405 + b * 0.5), z - d * Math.sin(a), h * 0.026, h * 0.17, h * 0.057, a, b * 1.1 - 1.44);
+        orb(
+          leaves[i % 4],
+          x + d * Math.cos(a),
+          h * (0.405 + b * 0.5),
+          z - d * Math.sin(a),
+          h * 0.026,
+          h * 0.17,
+          h * 0.057,
+          a,
+          b * 1.1 - 1.44
+        );
       }
     }
     plant(-4.03, -4.25, 2.21);
@@ -752,7 +812,7 @@
       for (const y of [1.71, 2.49]) {
         block(walnut, s * 4.76, y, z, 0.47, 0.1, 1.37);
         block(gold, s * 4.77, y - 0.06, z, 0.23, 0.025, 1.14);
-        sheet(halo, s * 4.98, y - 0.18, z, 1.75, 1.02, -s * pi / 2);
+        sheet(halo, s * 4.98, y - 0.18, z, 1.75, 1.02, (-s * pi) / 2);
         for (let j = 0; j < 5; j++) {
           const h = 0.2 + random() * 0.18;
           block(cushions[j % 4], s * 4.76, y + 0.05 + h / 2, z + j * 0.075 - 0.53, 0.24, h, 0.067);
@@ -792,14 +852,16 @@
     display(1.95, 1.52, -4.58, -0.244, 0.99, 1.16, paint(512, 600, walk));
     display(-4.82, 1.65, -2.05, pi / 2, 2.9, 1.75, paint(2048, 1236, controls));
     display(4.82, 1.76, -0.8, -pi / 2, 3.1, 1.85, paint(2048, 1222, extension));
-    const status = paint(1536, 240, c => progress(c, {}));
+    const status = paint(1536, 240, (c) => progress(c, {}));
     display(-4.79, 2.68, 0.9, pi / 2, 1.85, 0.29, status);
     block(brass, -4.872, 1.28, 0.9, 1.93, 2.455, 0.035, pi / 2);
-    const runner = registerTex(paint(256, 1024, c => {
-      box(c, 0, 0, 256, 1024, 0, '#733832');
-      for (const x of [7, 21, 235, 249]) path(c, '#eaab69', 4, x, 0, x, 1024);
-      for (let y = 0; y < 1024; y += 3) path(c, '#3319112b', 1, 0, y, 256, y);
-    }));
+    const runner = registerTex(
+      paint(256, 1024, (c) => {
+        box(c, 0, 0, 256, 1024, 0, '#733832');
+        for (const x of [7, 21, 235, 249]) path(c, '#eaab69', 4, x, 0, x, 1024);
+        for (let y = 0; y < 1024; y += 3) path(c, '#3319112b', 1, 0, y, 256, y);
+      })
+    );
     const runnerMat = makeMat({
       color: white,
       map: runner,
@@ -812,20 +874,35 @@
     });
     sheet(runnerMat, 0, 0.006, -3.1, 0.91, 3.6, 0, -pi / 2, { cast: false, receive: true });
     const guide = [];
-    const prints = registerTex(paint(256, 256, c => {
-      glow(c, 128, 128, 127, '#ffb52eaf');
-      c.shadowBlur = 17;
-      c.shadowColor = '#ffae34';
-      steps(c, 128, 128, 1.28, '#fff3aa');
-    }));
-    const arrow = registerTex(paint(256, 256, c => {
-      c.shadowBlur = 24;
-      c.shadowColor = '#ffa722';
-      path(c, '#ffeb92', 26, 48, 161, 128, 91, 208, 161);
-    }));
+    const prints = registerTex(
+      paint(256, 256, (c) => {
+        glow(c, 128, 128, 127, '#ffb52eaf');
+        c.shadowBlur = 17;
+        c.shadowColor = '#ffae34';
+        steps(c, 128, 128, 1.28, '#fff3aa');
+      })
+    );
+    const arrow = registerTex(
+      paint(256, 256, (c) => {
+        c.shadowBlur = 24;
+        c.shadowColor = '#ffa722';
+        path(c, '#ffeb92', 26, 48, 161, 128, 91, 208, 161);
+      })
+    );
     for (let i = 0; i < 15; i++) {
       const map = i % 3 || i > 11 ? arrow : prints;
-      guide.push(sheet(lit(white, { map, transparent: true, depthWrite: false, toneMapped: false }), 0, 0.015, 1.31 - i * 0.397, 0.52, 0.52, 0, -pi / 2));
+      guide.push(
+        sheet(
+          lit(white, { map, transparent: true, depthWrite: false, toneMapped: false }),
+          0,
+          0.015,
+          1.31 - i * 0.397,
+          0.52,
+          0.52,
+          0,
+          -pi / 2
+        )
+      );
     }
 
     if (contactBatch) contactBatch.build(root);
@@ -868,16 +945,19 @@
     const points = [];
     for (let j = 0; j < 243; j++) points.push(random() * 9 - 4.5, random() * 4, random() * 9 - 4.5);
     dust.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-    const motes = new T.Points(dust, new T.PointsMaterial({
-      size: 0.032,
-      color: amber,
-      transparent: true,
-      opacity: 0.84,
-      map: shine,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      toneMapped: false
-    }));
+    const motes = new T.Points(
+      dust,
+      new T.PointsMaterial({
+        size: 0.032,
+        color: amber,
+        transparent: true,
+        opacity: 0.84,
+        map: shine,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        toneMapped: false
+      })
+    );
     root.add(motes);
     if (ctrl) ctrl.registerParticles(motes, 243);
     return { status, guide, motes };
@@ -886,7 +966,10 @@
   function setupButton(scene, button, signal, ctrl) {
     const map = paint(1024, 258, () => {});
     if (ctrl) ctrl.registerTexture(map);
-    const mesh = new T.Mesh(new T.PlaneGeometry(1.35, 0.34), new T.MeshBasicMaterial({ map, transparent: true, toneMapped: false }));
+    const mesh = new T.Mesh(
+      new T.PlaneGeometry(1.35, 0.34),
+      new T.MeshBasicMaterial({ map, transparent: true, toneMapped: false })
+    );
     mesh.castShadow = false;
     mesh.receiveShadow = false;
     button.setObject3D('mesh', mesh);
@@ -903,7 +986,7 @@
       const c = map.image.getContext('2d');
       c.clearRect(0, 0, 1024, 258);
       box(c, 0, 0, 1024, 258, 129, ink);
-      box(c, 12, 12, 1000, 219, 110, connected ? green : (hovered ? '#ffd485' : amber));
+      box(c, 12, 12, 1000, 219, 110, connected ? green : hovered ? '#ffd485' : amber);
       box(c, 25, 24, 974, 193, 98, white, hovered && !connected ? 8 : 5);
       text(c, connected ? 'Extension Connected ✓' : 'Get Extension ↗', 512, 127, 92, ink, 871);
       map.needsUpdate = true;
@@ -936,10 +1019,13 @@
       } else {
         const rect = canvas.getBoundingClientRect();
         if (!(rect.width > 0 && rect.height > 0)) return false;
-        ray.setFromCamera({
-          x: (clientX - rect.left) * 2 / rect.width - 1,
-          y: 1 - (clientY - rect.top) * 2 / rect.height
-        }, scene.camera);
+        ray.setFromCamera(
+          {
+            x: ((clientX - rect.left) * 2) / rect.width - 1,
+            y: 1 - ((clientY - rect.top) * 2) / rect.height
+          },
+          scene.camera
+        );
       }
       return ray.intersectObject(mesh, false).length > 0;
     }
@@ -947,35 +1033,55 @@
       if (e.button !== 0) return false;
       return hitsAt(e.clientX, e.clientY, isLocked());
     }
-    canvas.addEventListener('pointermove', e => {
-      setHovered(hitsAt(e.clientX, e.clientY, isLocked()));
-    }, { signal });
-    canvas.addEventListener('pointerdown', e => {
-      const locked = isLocked();
-      down = hitsEvent(e) ? { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, locked } : null;
-    }, { signal });
-    canvas.addEventListener('pointerup', e => {
-      if (!down || down.pointerId !== e.pointerId) {
+    canvas.addEventListener(
+      'pointermove',
+      (e) => {
+        setHovered(hitsAt(e.clientX, e.clientY, isLocked()));
+      },
+      { signal }
+    );
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        const locked = isLocked();
+        down = hitsEvent(e) ? { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, locked } : null;
+      },
+      { signal }
+    );
+    canvas.addEventListener(
+      'pointerup',
+      (e) => {
+        if (!down || down.pointerId !== e.pointerId) {
+          down = null;
+          return;
+        }
+        const ok = down.locked
+          ? hitsAt(0, 0, true)
+          : Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 10 && hitsAt(e.clientX, e.clientY, false);
         down = null;
-        return;
-      }
-      const ok = down.locked
-        ? hitsAt(0, 0, true)
-        : (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 10 && hitsAt(e.clientX, e.clientY, false));
-      down = null;
-      if (ok) activate();
-    }, { signal });
-    scene.addEventListener('aw-pointer-lock-request', e => {
-      if (!e || e.defaultPrevented || connected || menu.isOpen) return;
-      const d = e.detail || {};
-      if (Number.isFinite(d.clientX) && Number.isFinite(d.clientY) && hitsAt(d.clientX, d.clientY, false)) {
-        e.preventDefault();
-      }
-    }, { signal });
-    document.addEventListener('pointerlockchange', () => {
-      down = null;
-      setHovered(isLocked() ? hitsAt(0, 0, true) : false);
-    }, { signal });
+        if (ok) activate();
+      },
+      { signal }
+    );
+    scene.addEventListener(
+      'aw-pointer-lock-request',
+      (e) => {
+        if (!e || e.defaultPrevented || connected || menu.isOpen) return;
+        const d = e.detail || {};
+        if (Number.isFinite(d.clientX) && Number.isFinite(d.clientY) && hitsAt(d.clientX, d.clientY, false)) {
+          e.preventDefault();
+        }
+      },
+      { signal }
+    );
+    document.addEventListener(
+      'pointerlockchange',
+      () => {
+        down = null;
+        setHovered(isLocked() ? hitsAt(0, 0, true) : false);
+      },
+      { signal }
+    );
     button.addEventListener('click', activate, { signal });
     window.addEventListener('aw-client-change', refresh, { signal });
     signal.addEventListener('abort', () => setHovered(false));
@@ -992,12 +1098,17 @@
       this.abort = new AbortController();
       const { signal } = this.abort;
       this.state = { moved: false, jumped: false, menuOpened: false };
-      scene.addEventListener('aw-menu-change', e => {
-        if (e.detail.open) this.finish('menuOpened');
-      }, { signal });
+      scene.addEventListener(
+        'aw-menu-change',
+        (e) => {
+          if (e.detail.open) this.finish('menuOpened');
+        },
+        { signal }
+      );
       const ready = () => {
         const ctrl = G
-          ? (G.getController(scene) || G.attach(scene, { quality: 'auto', toneMapping: 'agx', exposure: 1.06, envIntensity: 1.05 }))
+          ? G.getController(scene) ||
+            G.attach(scene, { quality: 'auto', toneMapping: 'agx', exposure: 1.06, envIntensity: 1.05 })
           : null;
         this.ctrl = ctrl;
         if (ctrl) {

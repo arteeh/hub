@@ -1,79 +1,121 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <link rel="a-worlds" href="/square/world.json" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Town Square</title>
+    <meta
+      name="description"
+      content="Open-air twilight Town Square, Avatar Quarter, and Featured Sites Pavilion for Web VR."
+    />
 
-<head>
-	<link rel="a-worlds" href="/square/world.json">
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<title>Town Square</title>
-	<meta name="description" content="Open-air twilight Town Square, Avatar Quarter, and Featured Sites Pavilion for Web VR.">
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png" />
+    <link rel="manifest" href="/favicons/site.webmanifest" />
+    <meta name="theme-color" content="#0d1324" />
 
-	<link rel="icon" href="/favicon.ico" sizes="32x32">
-	<link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
-	<link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
-	<link rel="manifest" href="/favicons/site.webmanifest">
-	<meta name="theme-color" content="#0d1324">
+    <link rel="stylesheet" href="../style.css?v=5" />
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script src="../js/aw/controls.js?v=2ba7f9a"></script>
+    <script src="../js/aw/avatar.js?v=7b81fe2"></script>
+    <script src="../js/aw/graphics.js?v=2487251"></script>
+    <script src="../js/aw/menu.js?v=2487251"></script>
+    <script src="../js/aw/portals.js?v=2487251"></script>
+    <script src="../js/aw/client.js?v=019d111"></script>
+    <script src="world.js?v=2ba7f9a"></script>
+    <meta name="presence-server" content="https://multiplayer.arteeh.com" />
+    <script src="../js/aw/presence.js?v=e23f7be" data-room="town-square"></script>
+    <script src="../js/aw/sharing.js?v=7b81fe2"></script>
+    <script src="../js/aw/shared-portals.js?v=2487251"></script>
+    <script src="../js/aw/voice.js?v=ccbc41c"></script>
+    <script src="../js/aw/identity.js?v=019d111"></script>
+  </head>
 
-	<link rel="stylesheet" href="../style.css?v=5">
-	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-	<script src="../js/aw/controls.js?v=2ba7f9a"></script>
-	<script src="../js/aw/avatar.js?v=7b81fe2"></script>
-	<script src="../js/aw/graphics.js?v=2487251"></script>
-	<script src="../js/aw/menu.js?v=2487251"></script>
-	<script src="../js/aw/portals.js?v=2487251"></script>
-	<script src="../js/aw/client.js?v=019d111"></script>
-	<script src="world.js?v=2ba7f9a"></script>
-	<meta name="presence-server" content="https://multiplayer.arteeh.com">
-	<script src="../js/aw/presence.js?v=e23f7be" data-room="town-square"></script>
-	<script src="../js/aw/sharing.js?v=7b81fe2"></script>
-	<script src="../js/aw/shared-portals.js?v=2487251"></script>
-	<script src="../js/aw/voice.js?v=ccbc41c"></script>
-	<script src="../js/aw/identity.js?v=019d111"></script>
-</head>
+  <body>
+    <a-scene
+      renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
+      loading-screen="dotsColor: #ffb86c; backgroundColor: #0d1324"
+      vr-mode-ui="enabled: true"
+      aw-graphics="quality: auto; toneMapping: agx; exposure: 1.04; envIntensity: 0.85"
+      aw-menu
+      aw-portals
+      aw-shared-portals
+      aw-identity
+      aw-voice
+      aw-sharing
+    >
+      <a-entity light="type: hemisphere; color: #82a8ea; groundColor: #1c181d; intensity: 0.34"></a-entity>
+      <a-entity light="type: directional; color: #6ca0f4; intensity: 0.42" position="12 14 -16"></a-entity>
+      <a-entity
+        light="type: point; color: #ffc576; intensity: 1.35; distance: 18; decay: 1.6"
+        position="0 4.5 0"
+      ></a-entity>
+      <a-entity
+        light="type: point; color: #ffb868; intensity: 0.9; distance: 14; decay: 1.7"
+        position="0 4.0 9.4"
+      ></a-entity>
+      <a-entity
+        light="type: point; color: #70e4ff; intensity: 4.0; distance: 21; decay: 1.45"
+        position="0 5.4 -20.8"
+      ></a-entity>
+      <a-entity
+        light="type: point; color: #ffd6a0; intensity: 2.6; distance: 13; decay: 1.6"
+        position="4.8 3.1 -17.2"
+      ></a-entity>
+      <a-entity
+        light="type: point; color: #ffcf82; intensity: 4.0; distance: 21; decay: 1.45"
+        position="20.8 5.4 0"
+      ></a-entity>
 
-<body>
+      <a-entity town-square-world></a-entity>
 
-	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
-			 loading-screen="dotsColor: #ffb86c; backgroundColor: #0d1324"
-			 vr-mode-ui="enabled: true"
-			 aw-graphics="quality: auto; toneMapping: agx; exposure: 1.04; envIntensity: 0.85"
-			 aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
+      <a-entity
+        position="0 0 12.2"
+        rotation="0 180 0"
+        aw-portal="url: https://lounge.a-worlds.org/; color: #f59e0b; preview: ../avatars/previews/lounge.jpg?v=2; vr: true; model: procedural; size: 1"
+      ></a-entity>
 
-		<a-entity light="type: hemisphere; color: #82a8ea; groundColor: #1c181d; intensity: 0.34"></a-entity>
-		<a-entity light="type: directional; color: #6ca0f4; intensity: 0.42" position="12 14 -16"></a-entity>
-		<a-entity light="type: point; color: #ffc576; intensity: 1.35; distance: 18; decay: 1.6" position="0 4.5 0"></a-entity>
-		<a-entity light="type: point; color: #ffb868; intensity: 0.9; distance: 14; decay: 1.7" position="0 4.0 9.4"></a-entity>
-		<a-entity light="type: point; color: #70e4ff; intensity: 4.0; distance: 21; decay: 1.45" position="0 5.4 -20.8"></a-entity>
-		<a-entity light="type: point; color: #ffd6a0; intensity: 2.6; distance: 13; decay: 1.6" position="4.8 3.1 -17.2"></a-entity>
-		<a-entity light="type: point; color: #ffcf82; intensity: 4.0; distance: 21; decay: 1.45" position="20.8 5.4 0"></a-entity>
+      <a-entity
+        position="0 0 -29.2"
+        rotation="0 0 0"
+        aw-portal="url: https://100avatars.a-worlds.org/; color: #00e5ff; preview: ../avatars/previews/100avatars.jpg?v=2; vr: true; model: procedural; size: 1"
+      ></a-entity>
+      <a-entity
+        position="-5.94 0 -26.74"
+        rotation="0 45 0"
+        aw-portal="url: https://vrmc.a-worlds.org/; color: #ffb86c; preview: ../avatars/previews/vrmc.jpg?v=2; vr: true; model: procedural; size: 1"
+      ></a-entity>
+      <a-entity
+        position="5.94 0 -26.74"
+        rotation="0 -45 0"
+        aw-portal="url: https://commons.a-worlds.org/; color: #6ee7b7; preview: ../avatars/previews/commons.jpg?v=2; vr: true; model: procedural; size: 1"
+      ></a-entity>
+      <a-entity
+        position="-8.27 0 -19.34"
+        rotation="0 100 0"
+        aw-portal="url: https://creativecommons.org/publicdomain/zero/1.0/; title: CC0 1.0 License; color: #cbd5e1; preview: ../avatars/previews/cc0.jpg; vr: false; model: procedural; size: 1"
+      ></a-entity>
 
-		<a-entity town-square-world></a-entity>
+      <a-entity
+        position="6.1 1.25 -17.2"
+        rotation="0 -52 0"
+        aw-mirror="width: 1.9; height: 2.4; frame: true; frameColor: #1c2740; frameWidth: 0.07; tint: #eef6ff"
+      ></a-entity>
 
-		<a-entity position="0 0 12.2" rotation="0 180 0"
-			aw-portal="url: https://lounge.a-worlds.org/; color: #f59e0b; preview: ../avatars/previews/lounge.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
+      <a-entity id="rig" aw-person position="0 0 8.4" aw-controls aw-avatar>
+        <a-entity
+          id="camera"
+          camera="fov: 70"
+          position="0 1.6 0"
+          look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"
+        ></a-entity>
+        <a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
+        <a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
+      </a-entity>
+    </a-scene>
 
-		<a-entity position="0 0 -29.2" rotation="0 0 0"
-			aw-portal="url: https://100avatars.a-worlds.org/; color: #00e5ff; preview: ../avatars/previews/100avatars.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
-		<a-entity position="-5.94 0 -26.74" rotation="0 45 0"
-			aw-portal="url: https://vrmc.a-worlds.org/; color: #ffb86c; preview: ../avatars/previews/vrmc.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
-		<a-entity position="5.94 0 -26.74" rotation="0 -45 0"
-			aw-portal="url: https://commons.a-worlds.org/; color: #6ee7b7; preview: ../avatars/previews/commons.jpg?v=2; vr: true; model: procedural; size: 1"></a-entity>
-		<a-entity position="-8.27 0 -19.34" rotation="0 100 0"
-			aw-portal="url: https://creativecommons.org/publicdomain/zero/1.0/; title: CC0 1.0 License; color: #cbd5e1; preview: ../avatars/previews/cc0.jpg; vr: false; model: procedural; size: 1"></a-entity>
-
-		<a-entity position="6.1 1.25 -17.2" rotation="0 -52 0"
-			aw-mirror="width: 1.9; height: 2.4; frame: true; frameColor: #1c2740; frameWidth: 0.07; tint: #eef6ff"></a-entity>
-
-		<a-entity id="rig" aw-person position="0 0 8.4" aw-controls aw-avatar>
-			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
-			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
-			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
-		</a-entity>
-
-	</a-scene>
-
-	<div id="joy" aria-hidden="true"><div id="knob"></div></div>
-
-</body>
-
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+  </body>
 </html>

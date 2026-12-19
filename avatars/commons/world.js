@@ -72,9 +72,12 @@
           aCtx.beginPath();
           aCtx.moveTo(x + 4, vy);
           aCtx.bezierCurveTo(
-            x + cell * 0.35, vy + (seededHash(k * 9.1) - 0.5) * 16,
-            x + cell * 0.65, vy + (seededHash(k * 13.7) - 0.5) * 16,
-            x + cell - 4, vy + (seededHash(k * 4.3) - 0.5) * 10
+            x + cell * 0.35,
+            vy + (seededHash(k * 9.1) - 0.5) * 16,
+            x + cell * 0.65,
+            vy + (seededHash(k * 13.7) - 0.5) * 16,
+            x + cell - 4,
+            vy + (seededHash(k * 4.3) - 0.5) * 10
           );
           aCtx.stroke();
         }
@@ -297,9 +300,27 @@
     ctx.fillText('released under CC0 1.0 Public Domain.', 68, 238);
 
     const sections = [
-      { y: 342, color: '#0d9668', tag: 'WEST ALCOVE', name: 'ToxSam · Polygonal Mind', desc: 'Orion & Aurora · VRM 0.x · CC0' },
-      { y: 562, color: '#2563eb', tag: 'NORTH ALCOVE', name: 'Tom\u00e1s Laulh\u00e9 · Quaternius', desc: 'RobotExpressive · Open GLB · CC0' },
-      { y: 782, color: '#7c3aed', tag: 'EAST ALCOVE', name: 'Polygonal Mind · 100Avatars R2', desc: 'MoonGirl & SharkPerson · CC0' }
+      {
+        y: 342,
+        color: '#0d9668',
+        tag: 'WEST ALCOVE',
+        name: 'ToxSam · Polygonal Mind',
+        desc: 'Orion & Aurora · VRM 0.x · CC0'
+      },
+      {
+        y: 562,
+        color: '#2563eb',
+        tag: 'NORTH ALCOVE',
+        name: 'Tom\u00e1s Laulh\u00e9 · Quaternius',
+        desc: 'RobotExpressive · Open GLB · CC0'
+      },
+      {
+        y: 782,
+        color: '#7c3aed',
+        tag: 'EAST ALCOVE',
+        name: 'Polygonal Mind · 100Avatars R2',
+        desc: 'MoonGirl & SharkPerson · CC0'
+      }
     ];
 
     sections.forEach((sec) => {
@@ -398,7 +419,22 @@
     });
   }
 
-  function addAlcoveArchFrameBatched(group, batcher, ao, ctrl, x, z, rotY, spanW, archH, unitBox, stoneMat, bronzeMat, accentHex, washMat) {
+  function addAlcoveArchFrameBatched(
+    group,
+    batcher,
+    ao,
+    ctrl,
+    x,
+    z,
+    rotY,
+    spanW,
+    archH,
+    unitBox,
+    stoneMat,
+    bronzeMat,
+    accentHex,
+    washMat
+  ) {
     const parentObj = new THREE.Object3D();
     parentObj.position.set(x, 0, z);
     parentObj.rotation.y = rotY;
@@ -429,7 +465,10 @@
     }
 
     const accentMat = new THREE.MeshBasicMaterial({ color: accentHex, toneMapped: false });
-    placeBox(accentMat, 0, pilasterH - 0.12, 0.06, spanW - 0.55, 0.045, 0.06, { castShadow: false, receiveShadow: false });
+    placeBox(accentMat, 0, pilasterH - 0.12, 0.06, spanW - 0.55, 0.045, 0.06, {
+      castShadow: false,
+      receiveShadow: false
+    });
 
     const archGroup = new THREE.Group();
     archGroup.position.set(x, 0, z);
@@ -556,7 +595,10 @@
       { w: 0.08, d: 5.6, x: 2.8, z: 0.0 }
     ];
     brassStripSpecs.forEach((sp) => {
-      batcher.add(unitPlane, brassMat, sp.x, inlayY, sp.z, -Math.PI / 2, 0, 0, sp.w, sp.d, 1, { castShadow: false, receiveShadow: true });
+      batcher.add(unitPlane, brassMat, sp.x, inlayY, sp.z, -Math.PI / 2, 0, 0, sp.w, sp.d, 1, {
+        castShadow: false,
+        receiveShadow: true
+      });
     });
 
     const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.52, 1.62, 64), brassMat);
@@ -632,10 +674,70 @@
       ].join('\n')
     });
 
-    addAlcoveArchFrameBatched(group, batcher, ao, ctrl, -ROOM_W * 0.5, 0, Math.PI / 2, 7.6, 3.85, unitBox, stoneMat, bronzeMat, '#10b981', alcoveWashMat);
-    addAlcoveArchFrameBatched(group, batcher, ao, ctrl, 0, Z_MIN, 0, 4.7, 3.62, unitBox, stoneMat, bronzeMat, '#3b82f6', alcoveWashMat);
-    addAlcoveArchFrameBatched(group, batcher, ao, ctrl, 0, Z_MAX, Math.PI, 4.4, 3.65, unitBox, stoneMat, bronzeMat, '#10b981', alcoveWashMat);
-    addAlcoveArchFrameBatched(group, batcher, ao, ctrl, ROOM_W * 0.5, 0, -Math.PI / 2, 7.6, 3.85, unitBox, stoneMat, bronzeMat, '#8b5cf6', alcoveWashMat);
+    addAlcoveArchFrameBatched(
+      group,
+      batcher,
+      ao,
+      ctrl,
+      -ROOM_W * 0.5,
+      0,
+      Math.PI / 2,
+      7.6,
+      3.85,
+      unitBox,
+      stoneMat,
+      bronzeMat,
+      '#10b981',
+      alcoveWashMat
+    );
+    addAlcoveArchFrameBatched(
+      group,
+      batcher,
+      ao,
+      ctrl,
+      0,
+      Z_MIN,
+      0,
+      4.7,
+      3.62,
+      unitBox,
+      stoneMat,
+      bronzeMat,
+      '#3b82f6',
+      alcoveWashMat
+    );
+    addAlcoveArchFrameBatched(
+      group,
+      batcher,
+      ao,
+      ctrl,
+      0,
+      Z_MAX,
+      Math.PI,
+      4.4,
+      3.65,
+      unitBox,
+      stoneMat,
+      bronzeMat,
+      '#10b981',
+      alcoveWashMat
+    );
+    addAlcoveArchFrameBatched(
+      group,
+      batcher,
+      ao,
+      ctrl,
+      ROOM_W * 0.5,
+      0,
+      -Math.PI / 2,
+      7.6,
+      3.85,
+      unitBox,
+      stoneMat,
+      bronzeMat,
+      '#8b5cf6',
+      alcoveWashMat
+    );
 
     const skyW = 8.4;
     const skyD = 9.2;
@@ -707,9 +809,24 @@
       group.add(shaft);
     });
 
-    const westPlaqueTex = createAlcovePlaqueTexture('CREATOR ALCOVE · CC0', 'ToxSam · Polygonal Mind', 'Orion & Aurora · CC0 1.0 Public Domain', '#0d9668');
-    const northPlaqueTex = createAlcovePlaqueTexture('CREATOR ALCOVE · CC0', 'Tom\u00e1s Laulh\u00e9 · Quaternius', 'RobotExpressive · Open GLB · CC0 1.0', '#2563eb');
-    const eastPlaqueTex = createAlcovePlaqueTexture('CREATOR ALCOVE · CC0', 'Polygonal Mind · 100Avatars R2', 'MoonGirl & SharkPerson · CC0 1.0 Public Domain', '#7c3aed');
+    const westPlaqueTex = createAlcovePlaqueTexture(
+      'CREATOR ALCOVE · CC0',
+      'ToxSam · Polygonal Mind',
+      'Orion & Aurora · CC0 1.0 Public Domain',
+      '#0d9668'
+    );
+    const northPlaqueTex = createAlcovePlaqueTexture(
+      'CREATOR ALCOVE · CC0',
+      'Tom\u00e1s Laulh\u00e9 · Quaternius',
+      'RobotExpressive · Open GLB · CC0 1.0',
+      '#2563eb'
+    );
+    const eastPlaqueTex = createAlcovePlaqueTexture(
+      'CREATOR ALCOVE · CC0',
+      'Polygonal Mind · 100Avatars R2',
+      'MoonGirl & SharkPerson · CC0 1.0 Public Domain',
+      '#7c3aed'
+    );
     const headerTex = createPavilionHeaderTexture();
     const infoTex = createInfoPanelTexture();
     for (const tex of [westPlaqueTex, northPlaqueTex, eastPlaqueTex, headerTex, infoTex]) {
@@ -812,15 +929,18 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
 
-    return new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.052,
-      opacity: 0.62,
-      map: new THREE.CanvasTexture(c),
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      color: '#ffe8b8'
-    }));
+    return new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        size: 0.052,
+        opacity: 0.62,
+        map: new THREE.CanvasTexture(c),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        color: '#ffe8b8'
+      })
+    );
   }
 
   AFRAME.registerComponent('commons-pavilion-world', {
@@ -833,12 +953,14 @@
       const setup = () => {
         if (built) return;
         built = true;
-        const ctrl = G.getController(sceneEl) || G.attach(sceneEl, {
-          quality: 'auto',
-          toneMapping: 'agx',
-          exposure: 1.0,
-          envIntensity: 1.05
-        });
+        const ctrl =
+          G.getController(sceneEl) ||
+          G.attach(sceneEl, {
+            quality: 'auto',
+            toneMapping: 'agx',
+            exposure: 1.0,
+            envIntensity: 1.05
+          });
 
         ctrl.setEnvironment({
           zenith: '#458ee6',
@@ -882,11 +1004,7 @@
         const portals = sceneEl.components && sceneEl.components['aw-portals'];
         if (portals) {
           portals.validate = ({ x, y, z }) =>
-            Math.abs(y) < 0.5 &&
-            Math.abs(x) <= 5.5 &&
-            z >= -5.6 &&
-            z <= 5.5 &&
-            Math.hypot(x, z - 5.1) >= 2.1;
+            Math.abs(y) < 0.5 && Math.abs(x) <= 5.5 && z >= -5.6 && z <= 5.5 && Math.hypot(x, z - 5.1) >= 2.1;
         }
         const stands = sceneEl.querySelectorAll('[aw-avatar-stand]');
         for (const stand of stands) {

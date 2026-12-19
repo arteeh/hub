@@ -27,9 +27,7 @@
 
   const SUN_DIR = [-14, 15, 9];
 
-  const MAIN_PORTALS = [
-    { x: 0, z: 12.2, rotDeg: 180, color: '#f59e0b' }
-  ];
+  const MAIN_PORTALS = [{ x: 0, z: 12.2, rotDeg: 180, color: '#f59e0b' }];
 
   const AVATAR_PORTALS = [
     { x: 0, z: -29.2, rotDeg: 0, color: '#00e5ff' },
@@ -101,11 +99,7 @@
     tmpPos.set(x || 0, y || 0, z || 0);
     tmpEuler.set(rx || 0, ry || 0, rz || 0, 'YXZ');
     tmpQuat.setFromEuler(tmpEuler);
-    tmpScale.set(
-      Number.isFinite(sx) ? sx : 1,
-      Number.isFinite(sy) ? sy : 1,
-      Number.isFinite(sz) ? sz : 1
-    );
+    tmpScale.set(Number.isFinite(sx) ? sx : 1, Number.isFinite(sy) ? sy : 1, Number.isFinite(sz) ? sz : 1);
     return out.compose(tmpPos, tmpQuat, tmpScale);
   }
 
@@ -1180,9 +1174,9 @@
         normalMap: warmFlute.normalMap,
         normalScale: new THREE.Vector2(0.95, 0.95),
         roughness: 0.62,
-        metalness: 0.10,
+        metalness: 0.1,
         clearcoat: 0.18,
-        clearcoatRoughness: 0.40
+        clearcoatRoughness: 0.4
       }),
       coolColumn: ctrl.createMaterial({
         map: coolFlute.map,
@@ -1195,14 +1189,14 @@
       }),
       twilightStone: ctrl.createMaterial({
         color: '#324062',
-        roughness: 0.50,
+        roughness: 0.5,
         metalness: 0.26,
-        clearcoat: 0.20,
+        clearcoat: 0.2,
         clearcoatRoughness: 0.36
       }),
       twilightSlate: ctrl.createMaterial({
         color: '#1b253d',
-        roughness: 0.40,
+        roughness: 0.4,
         metalness: 0.34,
         clearcoat: 0.32,
         clearcoatRoughness: 0.24
@@ -1212,15 +1206,15 @@
         roughness: 0.24,
         metalness: 0.88,
         anisotropy: 0.45,
-        clearcoat: 0.30,
+        clearcoat: 0.3,
         clearcoatRoughness: 0.22,
         envMapIntensity: 1.35
       }),
       armillaryBrass: ctrl.createMaterial({
         color: '#e2bc76',
-        roughness: 0.20,
-        metalness: 0.90,
-        anisotropy: 0.50,
+        roughness: 0.2,
+        metalness: 0.9,
+        anisotropy: 0.5,
         clearcoat: 0.36,
         clearcoatRoughness: 0.18,
         iridescence: 0.15,
@@ -1239,7 +1233,7 @@
       iron: ctrl.createMaterial({
         color: '#252a36',
         roughness: 0.42,
-        metalness: 0.80,
+        metalness: 0.8,
         anisotropy: 0.24,
         envMapIntensity: 1.15
       }),
@@ -1267,7 +1261,7 @@
       }),
       olive: ctrl.createMaterial({
         color: '#4f6e52',
-        roughness: 0.80,
+        roughness: 0.8,
         metalness: 0.02,
         sheen: 0.45,
         sheenColor: '#8eb884',
@@ -1275,7 +1269,7 @@
       }),
       bark: ctrl.createMaterial({
         color: '#513c2d',
-        roughness: 0.90,
+        roughness: 0.9,
         metalness: 0.02
       }),
       blossomWarm: ctrl.createMaterial({
@@ -1417,7 +1411,8 @@
         const z = pos.getZ(i);
         if (y > 0) {
           const ang = Math.atan2(z, x);
-          const h = baseY +
+          const h =
+            baseY +
             Math.sin(ang * freqA + seed) * amp * 0.55 +
             Math.cos(ang * freqB - seed * 1.7) * amp * 0.32 +
             Math.sin(ang * (freqA + freqB) + seed * 0.5) * amp * 0.18;
@@ -1501,7 +1496,22 @@
         horizonEntries.push({ geometry: geos.unitCone4, matrix: roofM, color: '#242944' });
 
         if (seededHash(vi * 43 + b * 9) > 0.34) {
-          addInstLocal(batcher, houseMat, geos.unitPlane, mats.distantWindow, 0, bh * 0.12, bw * 0.435, 0, 0, 0, 0.32, 0.44, 1, NO_SHADOW);
+          addInstLocal(
+            batcher,
+            houseMat,
+            geos.unitPlane,
+            mats.distantWindow,
+            0,
+            bh * 0.12,
+            bw * 0.435,
+            0,
+            0,
+            0,
+            0.32,
+            0.44,
+            1,
+            NO_SHADOW
+          );
         }
       }
     }
@@ -1538,9 +1548,8 @@
 
   function attachRadialCobbleShader(material) {
     const prevCompile = material.onBeforeCompile;
-    const prevKey = typeof material.customProgramCacheKey === 'function'
-      ? material.customProgramCacheKey.bind(material)
-      : null;
+    const prevKey =
+      typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : null;
 
     material.customProgramCacheKey = function () {
       const k = prevKey ? prevKey() : '';
@@ -1726,17 +1735,11 @@
         )
         .replace(
           '#include <roughnessmap_fragment>',
-          [
-            '#include <roughnessmap_fragment>',
-            'roughnessFactor = awCobble.rough;'
-          ].join('\n')
+          ['#include <roughnessmap_fragment>', 'roughnessFactor = awCobble.rough;'].join('\n')
         )
         .replace(
           '#include <metalnessmap_fragment>',
-          [
-            '#include <metalnessmap_fragment>',
-            'metalnessFactor = awCobble.metal;'
-          ].join('\n')
+          ['#include <metalnessmap_fragment>', 'metalnessFactor = awCobble.metal;'].join('\n')
         )
         .replace(
           '#include <normal_fragment_maps>',
@@ -1812,7 +1815,7 @@
       normalScale: new THREE.Vector2(0.76, 0.76),
       roughnessMap: featuredFloor.roughnessMap,
       roughness: 0.48,
-      metalness: 0.20,
+      metalness: 0.2,
       clearcoat: 0.36,
       clearcoatRoughness: 0.26,
       envMapIntensity: 0.86
@@ -1832,7 +1835,7 @@
       normalScale: new THREE.Vector2(0.85, 0.85),
       roughness: 0.58,
       metalness: 0.22,
-      clearcoat: 0.20,
+      clearcoat: 0.2,
       clearcoatRoughness: 0.32,
       detail: {
         map: cobbleDetail.map,
@@ -1856,7 +1859,7 @@
       normalScale: new THREE.Vector2(0.85, 0.85),
       roughness: 0.58,
       metalness: 0.22,
-      clearcoat: 0.20,
+      clearcoat: 0.2,
       clearcoatRoughness: 0.32,
       detail: {
         map: cobbleDetail.map,
@@ -1918,7 +1921,10 @@
         }
       `
     });
-    const mainGlow = new THREE.Mesh(createMultiClippedDiscGeometry(MAIN_RADIUS - 0.1, -SEAM_Z, FEATURED_SEAM_X), mainGlowMat);
+    const mainGlow = new THREE.Mesh(
+      createMultiClippedDiscGeometry(MAIN_RADIUS - 0.1, -SEAM_Z, FEATURED_SEAM_X),
+      mainGlowMat
+    );
     mainGlow.rotation.x = -Math.PI * 0.5;
     mainGlow.position.set(0, 0.008, 0);
     mainGlow.castShadow = false;
@@ -1971,10 +1977,7 @@
         }
       `
     });
-    const avatarGlow = new THREE.Mesh(
-      createClippedDiscGeometry(AVATAR_RADIUS - 0.1, avatarCutY, false),
-      avatarGlowMat
-    );
+    const avatarGlow = new THREE.Mesh(createClippedDiscGeometry(AVATAR_RADIUS - 0.1, avatarCutY, false), avatarGlowMat);
     avatarGlow.rotation.x = -Math.PI * 0.5;
     avatarGlow.position.set(0, 0.009, AVATAR_CENTER_Z);
     avatarGlow.castShadow = false;
@@ -2301,7 +2304,18 @@
     const outerParts = [{ geometry: new THREE.TorusGeometry(0.96, 0.034, 12, 64), matrix: null }];
     for (let i = 0; i < 12; i += 1) {
       const a = (i / 12) * Math.PI * 2;
-      const m = composeLocalMatrix(Math.cos(a) * 0.96, Math.sin(a) * 0.96, 0, 0, 0, 0, 0.036, 0.036, 0.036, new THREE.Matrix4());
+      const m = composeLocalMatrix(
+        Math.cos(a) * 0.96,
+        Math.sin(a) * 0.96,
+        0,
+        0,
+        0,
+        0,
+        0.036,
+        0.036,
+        0.036,
+        new THREE.Matrix4()
+      );
       outerParts.push({ geometry: geos.unitSphere, matrix: m });
     }
     const mergedOuter = mergeStaticGeometries(outerParts, false);
@@ -2373,7 +2387,9 @@
     }
     const mergedBeads = mergeStaticGeometries(beadParts, true);
     if (mergedBeads) {
-      beadsGroup.add(new THREE.Mesh(mergedBeads, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
+      beadsGroup.add(
+        new THREE.Mesh(mergedBeads, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }))
+      );
     }
 
     return {
@@ -2418,7 +2434,7 @@
     merger.addLocal(parentMat, geos.unitCone6, mats.iron, 0, -0.22, 0.3, Math.PI, 0, 0, 0.09, 0.1, 0.09, CAST_RECV);
 
     const wp = new THREE.Vector3(0, -0.05, 0.3).applyMatrix4(parentMat);
-    halos.add(isCyan, wp.x, wp.y, wp.z, 1.15, 0.70);
+    halos.add(isCyan, wp.x, wp.y, wp.z, 1.15, 0.7);
     addVolumetricCone(isCyan ? volCyan : volWarm, wp.x, wp.y - 1.18, wp.z, 0.11, 0.92, 2.2);
   }
 
@@ -2517,7 +2533,22 @@
       const bx = -1.15 + (b / 6) * 2.3;
       const bz = (seededHash(seed * 19 + b * 7) - 0.5) * 0.46;
       merger.addLocal(parentMat, geos.unitDodec0, mats.olive, bx, 0.72, bz, 0, 0, 0, 0.24, 0.24, 0.24, CAST_RECV);
-      addInstLocal(batcher, parentMat, geos.unitSphere, mats.blossomWarm, bx + 0.06, 0.9, bz + 0.08, 0, 0, 0, 0.068, 0.068, 0.068, NO_SHADOW);
+      addInstLocal(
+        batcher,
+        parentMat,
+        geos.unitSphere,
+        mats.blossomWarm,
+        bx + 0.06,
+        0.9,
+        bz + 0.08,
+        0,
+        0,
+        0,
+        0.068,
+        0.068,
+        0.068,
+        NO_SHADOW
+      );
     }
   }
 
@@ -2526,10 +2557,38 @@
       merger.addLocal(parentMat, geos.unitBox, mats.travertine, sx, 0.22, 0, 0, 0, 0, 0.22, 0.44, 0.56, CAST_RECV);
     }
     for (let i = 0; i < 3; i += 1) {
-      merger.addLocal(parentMat, geos.unitBox, mats.wood, 0, 0.47, -0.18 + i * 0.18, 0, 0, 0, 2.38, 0.06, 0.16, CAST_RECV);
+      merger.addLocal(
+        parentMat,
+        geos.unitBox,
+        mats.wood,
+        0,
+        0.47,
+        -0.18 + i * 0.18,
+        0,
+        0,
+        0,
+        2.38,
+        0.06,
+        0.16,
+        CAST_RECV
+      );
     }
     for (let i = 0; i < 2; i += 1) {
-      merger.addLocal(parentMat, geos.unitBox, mats.wood, 0, 0.68 + i * 0.17, -0.32 - i * 0.04, -0.22, 0, 0, 2.32, 0.13, 0.055, CAST_RECV);
+      merger.addLocal(
+        parentMat,
+        geos.unitBox,
+        mats.wood,
+        0,
+        0.68 + i * 0.17,
+        -0.32 - i * 0.04,
+        -0.22,
+        0,
+        0,
+        2.32,
+        0.13,
+        0.055,
+        CAST_RECV
+      );
     }
     for (const sx of [-1.14, 1.14]) {
       merger.addLocal(parentMat, geos.armPost, mats.iron, sx, 0.68, -0.28, -0.2, 0, 0, 1, 1, 1, CAST_RECV);
@@ -2587,7 +2646,7 @@
         const px = side * 2.08;
         merger.addLocal(archMat, geos.unitBox, mats.travertine, px, 0.21, 0, 0, 0, 0, 0.74, 0.42, 0.78, CAST_RECV);
         merger.addLocal(archMat, geos.colArch, mats.warmColumn, px, 1.94, 0, 0, 0, 0, 1, 1, 1, CAST_RECV);
-        merger.addLocal(archMat, geos.collar, mats.brass, px, 3.36, 0, Math.PI * 0.5, 0, 0, 0.30, 0.30, 0.30, CAST_RECV);
+        merger.addLocal(archMat, geos.collar, mats.brass, px, 3.36, 0, Math.PI * 0.5, 0, 0, 0.3, 0.3, 0.3, CAST_RECV);
         merger.addLocal(archMat, geos.unitBox, mats.travertine, px, 3.58, 0, 0, 0, 0, 0.76, 0.28, 0.78, CAST_RECV);
 
         const pierWorld = new THREE.Vector3(px, 0, 0).applyMatrix4(archMat);
@@ -2598,8 +2657,36 @@
         addBracketLantern(merger, halos, volWarm, volCyan, mats, geos, lanternWorld, false);
       }
 
-      merger.addLocal(archMat, geos.halfArchThick, mats.travertine, 0, 3.58, 0, 0, 0, 0, 2.08, 2.08 * 0.48, 2.08 * 1.05, CAST_RECV);
-      merger.addLocal(archMat, geos.halfArchThin, mats.brass, 0, 3.58, 0.14, 0, 0, 0, 1.88, 1.88 * 0.48, 1.88, CAST_RECV);
+      merger.addLocal(
+        archMat,
+        geos.halfArchThick,
+        mats.travertine,
+        0,
+        3.58,
+        0,
+        0,
+        0,
+        0,
+        2.08,
+        2.08 * 0.48,
+        2.08 * 1.05,
+        CAST_RECV
+      );
+      merger.addLocal(
+        archMat,
+        geos.halfArchThin,
+        mats.brass,
+        0,
+        3.58,
+        0.14,
+        0,
+        0,
+        0,
+        1.88,
+        1.88 * 0.48,
+        1.88,
+        CAST_RECV
+      );
       merger.addLocal(archMat, geos.unitBox, mats.travertine, 0, 4.62, 0, 0, 0, 0, 0.46, 0.52, 0.58, CAST_RECV);
       addInstLocal(batcher, archMat, geos.unitOcta, mats.portalJewel, 0, 4.62, 0.3, 0, 0, 0, 0.14, 0.14, 0.14, {
         castShadow: false,
@@ -2652,7 +2739,14 @@
 
       const midRotY = -THREE.MathUtils.degToRad(bay.mid);
       const planterPos = polarPoint(bay.mid, 13.95, 0, 0);
-      addPlanterAndTrees(merger, batcher, mats, geos, makeParentMatrix(planterPos.x, 0, planterPos.z, midRotY), bi * 17 + 3);
+      addPlanterAndTrees(
+        merger,
+        batcher,
+        mats,
+        geos,
+        makeParentMatrix(planterPos.x, 0, planterPos.z, midRotY),
+        bi * 17 + 3
+      );
       contactAo.add(planterPos.x, 0.006, planterPos.z, 3.85, 1.65, midRotY, 'rect');
 
       const benchPos = polarPoint(bay.mid, 12.55, 0, 0);
@@ -2673,9 +2767,7 @@
       7
     );
 
-    const portalCurbArcs = [
-      { start: 168, end: 192 }
-    ];
+    const portalCurbArcs = [{ start: 168, end: 192 }];
     for (let i = 0; i < portalCurbArcs.length; i += 1) {
       const a = portalCurbArcs[i];
       const steps = 6;
@@ -2684,7 +2776,20 @@
         const mid = a.start + (s + 0.5) * stepDeg;
         const p = polarPoint(mid, 14.42, 0, 0);
         const chord = 2 * 14.42 * Math.sin(THREE.MathUtils.degToRad(stepDeg * 0.5));
-        merger.add(geos.unitBox, mats.travertine, p.x, 0.08, p.z, 0, -THREE.MathUtils.degToRad(mid), 0, chord + 0.05, 0.16, 0.34, CAST_RECV);
+        merger.add(
+          geos.unitBox,
+          mats.travertine,
+          p.x,
+          0.08,
+          p.z,
+          0,
+          -THREE.MathUtils.degToRad(mid),
+          0,
+          chord + 0.05,
+          0.16,
+          0.34,
+          CAST_RECV
+        );
       }
     }
   }
@@ -2708,7 +2813,16 @@
       }
 
       const lanternRot = side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
-      addBracketLantern(merger, halos, volWarm, volCyan, mats, geos, makeParentMatrix(side * 4.6, 3.25, SEAM_Z, lanternRot), true);
+      addBracketLantern(
+        merger,
+        halos,
+        volWarm,
+        volCyan,
+        mats,
+        geos,
+        makeParentMatrix(side * 4.6, 3.25, SEAM_Z, lanternRot),
+        true
+      );
     }
 
     merger.add(geos.unitBox, mats.travertine, 0, 4.3, SEAM_Z, 0, 0, 0, 11.1, 0.34, 1.56, CAST_RECV);
@@ -2823,7 +2937,21 @@
       for (const side of [-1, 1]) {
         const px = side * 1.88;
         merger.addLocal(frameMat, geos.bollard, mats.coolColumn, px, 0.725, 0, 0, 0, 0, 1, 1, 1, CAST_RECV);
-        merger.addLocal(frameMat, geos.collar, mats.brass, px, 1.44, 0, Math.PI * 0.5, 0, 0, 0.155, 0.155, 0.18, CAST_RECV);
+        merger.addLocal(
+          frameMat,
+          geos.collar,
+          mats.brass,
+          px,
+          1.44,
+          0,
+          Math.PI * 0.5,
+          0,
+          0,
+          0.155,
+          0.155,
+          0.18,
+          CAST_RECV
+        );
         addInstLocal(batcher, frameMat, geos.unitOcta, mats.portalJewel, px, 1.62, 0, 0, 0, 0, 0.1, 0.1, 0.1, {
           castShadow: false,
           receiveShadow: false,
@@ -2832,7 +2960,6 @@
         const bp = new THREE.Vector3(px, 0, 0).applyMatrix4(frameMat);
         contactAo.add(bp.x, 0.006, bp.z, 0.65, 0.65, 0, 'round');
       }
-
     }
 
     const nicheAngles = [88, -73];
@@ -2844,16 +2971,86 @@
       const nicheMat = makeParentMatrix(p.x, 0, p.z, rotY);
 
       for (const side of [-1, 1]) {
-        merger.addLocal(nicheMat, geos.unitBox, mats.twilightStone, side * 1.12, 1.27, 0, 0, 0, 0, 0.34, 2.54, 0.44, CAST_RECV);
-        merger.addLocal(nicheMat, geos.unitBox, mats.brass, side * 0.96, 1.27, 0.18, 0, 0, 0, 0.05, 2.48, 0.06, CAST_RECV);
+        merger.addLocal(
+          nicheMat,
+          geos.unitBox,
+          mats.twilightStone,
+          side * 1.12,
+          1.27,
+          0,
+          0,
+          0,
+          0,
+          0.34,
+          2.54,
+          0.44,
+          CAST_RECV
+        );
+        merger.addLocal(
+          nicheMat,
+          geos.unitBox,
+          mats.brass,
+          side * 0.96,
+          1.27,
+          0.18,
+          0,
+          0,
+          0,
+          0.05,
+          2.48,
+          0.06,
+          CAST_RECV
+        );
       }
 
-      merger.addLocal(nicheMat, geos.halfArchThick, mats.twilightStone, 0, 2.52, 0, 0, 0, 0, 1.12, 1.12 * 0.72, 1.12 * 1.1, CAST_RECV);
-      merger.addLocal(nicheMat, geos.halfArchThin, mats.brass, 0, 2.52, 0.16, 0, 0, 0, 0.96, 0.96 * 0.74, 0.96, CAST_RECV);
+      merger.addLocal(
+        nicheMat,
+        geos.halfArchThick,
+        mats.twilightStone,
+        0,
+        2.52,
+        0,
+        0,
+        0,
+        0,
+        1.12,
+        1.12 * 0.72,
+        1.12 * 1.1,
+        CAST_RECV
+      );
+      merger.addLocal(
+        nicheMat,
+        geos.halfArchThin,
+        mats.brass,
+        0,
+        2.52,
+        0.16,
+        0,
+        0,
+        0,
+        0.96,
+        0.96 * 0.74,
+        0.96,
+        CAST_RECV
+      );
       merger.addLocal(nicheMat, archBackGeo, mats.nicheRecess, 0, 0.02, -0.1, 0, 0, 0, 1, 1, 1, NO_SHADOW);
       merger.addLocal(nicheMat, geos.unitBox, mats.twilightStone, 0, 0.09, 0.04, 0, 0, 0, 2.54, 0.18, 0.56, CAST_RECV);
       merger.addLocal(nicheMat, geos.sconcePed, mats.twilightSlate, 0, 0.34, 0.06, 0, 0, 0, 1, 1, 1, CAST_RECV);
-      merger.addLocal(nicheMat, geos.collar, mats.brass, 0, 0.52, 0.06, Math.PI * 0.5, 0, 0, 0.26, 0.26, 0.18, CAST_RECV);
+      merger.addLocal(
+        nicheMat,
+        geos.collar,
+        mats.brass,
+        0,
+        0.52,
+        0.06,
+        Math.PI * 0.5,
+        0,
+        0,
+        0.26,
+        0.26,
+        0.18,
+        CAST_RECV
+      );
       merger.addLocal(nicheMat, geos.unitOcta, mats.lanternCyan, 0, 0.78, 0.06, 0, 0, 0, 0.11, 0.11, 0.11, NO_SHADOW);
 
       const orbPos = new THREE.Vector3(0, 0.78, 0.08).applyMatrix4(nicheMat);
@@ -2868,8 +3065,36 @@
     merger.addLocal(mirrorMat, geos.unitBox, mats.twilightSlate, 0, 1.32, -0.18, 0, 0, 0, 2.26, 2.54, 0.14, CAST_RECV);
 
     for (const side of [-1, 1]) {
-      merger.addLocal(mirrorMat, geos.unitBox, mats.brass, side * 1.15, 1.32, -0.14, 0, 0, 0, 0.055, 2.54, 0.1, CAST_RECV);
-      merger.addLocal(mirrorMat, geos.unitBox, mats.lanternCyan, side * 1.11, 1.32, -0.08, 0, 0, 0, 0.025, 2.38, 0.025, NO_SHADOW);
+      merger.addLocal(
+        mirrorMat,
+        geos.unitBox,
+        mats.brass,
+        side * 1.15,
+        1.32,
+        -0.14,
+        0,
+        0,
+        0,
+        0.055,
+        2.54,
+        0.1,
+        CAST_RECV
+      );
+      merger.addLocal(
+        mirrorMat,
+        geos.unitBox,
+        mats.lanternCyan,
+        side * 1.11,
+        1.32,
+        -0.08,
+        0,
+        0,
+        0,
+        0.025,
+        2.38,
+        0.025,
+        NO_SHADOW
+      );
     }
     merger.addLocal(mirrorMat, geos.unitBox, mats.brass, 0, 2.6, -0.14, 0, 0, 0, 2.36, 0.08, 0.22, CAST_RECV);
 
@@ -2908,9 +3133,8 @@
       out.push({
         url: item.url.trim(),
         title: typeof item.title === 'string' ? item.title.trim() : '',
-        color: typeof item.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.color.trim())
-          ? item.color.trim()
-          : '#ffb86c',
+        color:
+          typeof item.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.color.trim()) ? item.color.trim() : '#ffb86c',
         preview: typeof item.preview === 'string' ? item.preview.trim() : '',
         vr: item.vr === false || item.vr === 'false' ? 'false' : 'true',
         model: typeof item.model === 'string' && item.model.trim() ? item.model.trim() : 'auto'
@@ -2946,7 +3170,16 @@
       }
 
       const lanternRot = side > 0 ? Math.PI : 0;
-      addBracketLantern(merger, halos, volWarm, volCyan, mats, geos, makeParentMatrix(FEATURED_SEAM_X, 3.25, side * 4.6, lanternRot), false);
+      addBracketLantern(
+        merger,
+        halos,
+        volWarm,
+        volCyan,
+        mats,
+        geos,
+        makeParentMatrix(FEATURED_SEAM_X, 3.25, side * 4.6, lanternRot),
+        false
+      );
     }
 
     merger.add(geos.unitBox, mats.travertine, FEATURED_SEAM_X, 4.3, 0, 0, 0, 0, 1.56, 0.34, 11.1, CAST_RECV);
@@ -3059,16 +3292,86 @@
       const nicheMat = makeParentMatrix(p.x, 0, p.z, rotY);
 
       for (const side of [-1, 1]) {
-        merger.addLocal(nicheMat, geos.unitBox, mats.travertine, side * 1.12, 1.27, 0, 0, 0, 0, 0.34, 2.54, 0.44, CAST_RECV);
-        merger.addLocal(nicheMat, geos.unitBox, mats.brass, side * 0.96, 1.27, 0.18, 0, 0, 0, 0.05, 2.48, 0.06, CAST_RECV);
+        merger.addLocal(
+          nicheMat,
+          geos.unitBox,
+          mats.travertine,
+          side * 1.12,
+          1.27,
+          0,
+          0,
+          0,
+          0,
+          0.34,
+          2.54,
+          0.44,
+          CAST_RECV
+        );
+        merger.addLocal(
+          nicheMat,
+          geos.unitBox,
+          mats.brass,
+          side * 0.96,
+          1.27,
+          0.18,
+          0,
+          0,
+          0,
+          0.05,
+          2.48,
+          0.06,
+          CAST_RECV
+        );
       }
 
-      merger.addLocal(nicheMat, geos.halfArchThick, mats.travertine, 0, 2.52, 0, 0, 0, 0, 1.12, 1.12 * 0.72, 1.12 * 1.1, CAST_RECV);
-      merger.addLocal(nicheMat, geos.halfArchThin, mats.brass, 0, 2.52, 0.16, 0, 0, 0, 0.96, 0.96 * 0.74, 0.96, CAST_RECV);
+      merger.addLocal(
+        nicheMat,
+        geos.halfArchThick,
+        mats.travertine,
+        0,
+        2.52,
+        0,
+        0,
+        0,
+        0,
+        1.12,
+        1.12 * 0.72,
+        1.12 * 1.1,
+        CAST_RECV
+      );
+      merger.addLocal(
+        nicheMat,
+        geos.halfArchThin,
+        mats.brass,
+        0,
+        2.52,
+        0.16,
+        0,
+        0,
+        0,
+        0.96,
+        0.96 * 0.74,
+        0.96,
+        CAST_RECV
+      );
       merger.addLocal(nicheMat, archBackGeo, mats.nicheRecess, 0, 0.02, -0.1, 0, 0, 0, 1, 1, 1, NO_SHADOW);
       merger.addLocal(nicheMat, geos.unitBox, mats.travertine, 0, 0.09, 0.04, 0, 0, 0, 2.54, 0.18, 0.56, CAST_RECV);
       merger.addLocal(nicheMat, geos.sconcePed, mats.twilightSlate, 0, 0.34, 0.06, 0, 0, 0, 1, 1, 1, CAST_RECV);
-      merger.addLocal(nicheMat, geos.collar, mats.brass, 0, 0.52, 0.06, Math.PI * 0.5, 0, 0, 0.26, 0.26, 0.18, CAST_RECV);
+      merger.addLocal(
+        nicheMat,
+        geos.collar,
+        mats.brass,
+        0,
+        0.52,
+        0.06,
+        Math.PI * 0.5,
+        0,
+        0,
+        0.26,
+        0.26,
+        0.18,
+        CAST_RECV
+      );
       merger.addLocal(nicheMat, geos.unitOcta, mats.lanternAmber, 0, 0.78, 0.06, 0, 0, 0, 0.11, 0.11, 0.11, NO_SHADOW);
 
       const orbPos = new THREE.Vector3(0, 0.78, 0.08).applyMatrix4(nicheMat);
@@ -3081,7 +3384,14 @@
       const deg = benchAngles[i];
       const rotY = -THREE.MathUtils.degToRad(deg);
       const planterPos = polarPoint(deg, 9.7, FEATURED_CENTER_X, 0);
-      addPlanterAndTrees(merger, batcher, mats, geos, makeParentMatrix(planterPos.x, 0, planterPos.z, rotY), 71 + i * 19);
+      addPlanterAndTrees(
+        merger,
+        batcher,
+        mats,
+        geos,
+        makeParentMatrix(planterPos.x, 0, planterPos.z, rotY),
+        71 + i * 19
+      );
       contactAo.add(planterPos.x, 0.006, planterPos.z, 3.85, 1.65, rotY, 'rect');
 
       const benchPos = polarPoint(deg, 8.35, FEATURED_CENTER_X, 0);
@@ -3111,7 +3421,21 @@
       for (const side of [-1, 1]) {
         const px = side * 1.88;
         slotMerger.addLocal(frameMat, geos.bollard, mats.warmColumn, px, 0.725, 0, 0, 0, 0, 1, 1, 1, CAST_RECV);
-        slotMerger.addLocal(frameMat, geos.collar, mats.brass, px, 1.44, 0, Math.PI * 0.5, 0, 0, 0.155, 0.155, 0.18, CAST_RECV);
+        slotMerger.addLocal(
+          frameMat,
+          geos.collar,
+          mats.brass,
+          px,
+          1.44,
+          0,
+          Math.PI * 0.5,
+          0,
+          0,
+          0.155,
+          0.155,
+          0.18,
+          CAST_RECV
+        );
         addInstLocal(slotBatcher, frameMat, geos.unitOcta, mats.portalJewel, px, 1.62, 0, 0, 0, 0, 0.1, 0.1, 0.1, {
           castShadow: false,
           receiveShadow: false,
@@ -3120,7 +3444,6 @@
         const bp = new THREE.Vector3(px, 0, 0).applyMatrix4(frameMat);
         slotAo.add(bp.x, 0.006, bp.z, 0.65, 0.65, 0, 'round');
       }
-
 
       const el = document.createElement('a-entity');
       el.className = 'aw-featured-portal';
@@ -3473,10 +3796,7 @@
 
         const mergedVolWarm = mergeStaticGeometries(volWarmGeos, false);
         if (mergedVolWarm) {
-          const warmVolMesh = new THREE.Mesh(
-            mergedVolWarm,
-            G.createVolumetricBeamMaterial('#ffcf86', 0.095)
-          );
+          const warmVolMesh = new THREE.Mesh(mergedVolWarm, G.createVolumetricBeamMaterial('#ffcf86', 0.095));
           warmVolMesh.castShadow = false;
           warmVolMesh.receiveShadow = false;
           warmVolMesh.renderOrder = 2;
@@ -3487,10 +3807,7 @@
 
         const mergedVolCyan = mergeStaticGeometries(volCyanGeos, false);
         if (mergedVolCyan) {
-          const cyanVolMesh = new THREE.Mesh(
-            mergedVolCyan,
-            G.createVolumetricBeamMaterial('#72ecff', 0.105)
-          );
+          const cyanVolMesh = new THREE.Mesh(mergedVolCyan, G.createVolumetricBeamMaterial('#72ecff', 0.105));
           cyanVolMesh.castShadow = false;
           cyanVolMesh.receiveShadow = false;
           cyanVolMesh.renderOrder = 2;
@@ -3518,12 +3835,14 @@
 
       const onReady = () => {
         if (!tryBuild()) {
-          const ctrl = G.getController(sceneEl) || G.attach(sceneEl, {
-            quality: 'auto',
-            toneMapping: 'agx',
-            exposure: 1.06,
-            envIntensity: 1.15
-          });
+          const ctrl =
+            G.getController(sceneEl) ||
+            G.attach(sceneEl, {
+              quality: 'auto',
+              toneMapping: 'agx',
+              exposure: 1.06,
+              envIntensity: 1.15
+            });
           buildWorld(ctrl);
         }
         hookControls();

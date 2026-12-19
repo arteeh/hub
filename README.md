@@ -1,4 +1,5 @@
 # hub
+
 [Welcome Lounge](https://lounge.a-worlds.org/) · [Town Square & Avatar Quarter](https://square.a-worlds.org/) · [Personal Hub](https://arteeh.com/) · [Visitor presence setup](presence/)
 
 ### Placing a static portal in an A-Frame scene
@@ -9,7 +10,8 @@ Load `js/aw/portals.js` after A-Frame and attach `aw-portal` to an `<a-entity>`:
 <a-entity
   position="2 0 -4"
   rotation="0 45 0"
-  aw-portal="name: garden; url: https://greenhouse.a-worlds.org/; title: Greenhouse; subtitle: greenhouse.a-worlds.org; preview: /cards/garden.jpg; color: #3dffa8; vr: true">
+  aw-portal="name: garden; url: https://greenhouse.a-worlds.org/; title: Greenhouse; subtitle: greenhouse.a-worlds.org; preview: /cards/garden.jpg; color: #3dffa8; vr: true"
+>
 </a-entity>
 ```
 
@@ -33,6 +35,6 @@ Edit `square/featured.json` to update the portals shown in Town Square's East **
 
 ## Cloudflare Workers
 
-Connect this repository to Workers Builds on master. Each Worker uses its own root directory `workers/<site>`, name `aw-<site>`, blank build command and default `npx wrangler deploy`. Watch the full repository because the published sites share browser scripts, previews and directory metadata. Wrangler invokes the Node packaging script; it copies only public assets and normalizes paths for standalone hosts. No bundler or framework is needed. Run `node workers/publish.mjs` to stage all static sites locally. Each output is in its ignored `public/` directory. Serve one with `npx wrangler dev` from its Worker root.
+Connect this repository to Workers Builds on master. Each Worker uses its own root directory `workers/<site>`, name `aw-<site>`, blank build command and default `npx wrangler deploy`. Watch the full repository because the published sites share browser scripts, previews and directory metadata. Wrangler invokes the Node packaging script; it copies only public assets and normalizes paths for standalone hosts. No bundler or framework is needed. Run `bun workers/publish.mjs` to stage all static sites locally. Each output is in its ignored `public/` directory. Serve one with `npx wrangler dev` from its Worker root.
 
 The hub keeps the portfolio, Nostr and Flathub verification files and redirects old world paths. The forward Worker handles the .com aliases and sends the A-Worlds apex to Town Square. Greenhouse deploys independently. Every multiplayer origin has its own allowed room on the signalling service.

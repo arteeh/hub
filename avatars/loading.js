@@ -86,7 +86,9 @@
 
     const statusText = ready
       ? 'All avatars ready'
-      : (total > 0 ? ('Streaming avatars · ' + Math.min(done, total) + ' / ' + total) : (subtitle || 'Streaming gallery…'));
+      : total > 0
+        ? 'Streaming avatars · ' + Math.min(done, total) + ' / ' + total
+        : subtitle || 'Streaming gallery…';
     ctx.textAlign = 'right';
     ctx.font = '600 26px system-ui, -apple-system, "Segoe UI", sans-serif';
     ctx.fillStyle = 'rgba(226, 238, 255, 0.88)';
@@ -100,7 +102,7 @@
     ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
     ctx.fill();
 
-    const frac = ready ? 1 : (total > 0 ? Math.max(0.08, Math.min(1, done / total)) : 0.12);
+    const frac = ready ? 1 : total > 0 ? Math.max(0.08, Math.min(1, done / total)) : 0.12;
     const fillW = Math.max(16, barW * frac);
     const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
     grad.addColorStop(0, accent);
@@ -179,7 +181,9 @@
   function updateProgress(detail) {
     if (dismissed || !detail) return;
     const total = Number(detail.total) || 0;
-    const done = Number(detail.done != null ? detail.done : (Number(detail.loaded) || 0) + (Number(detail.failed) || 0));
+    const done = Number(
+      detail.done != null ? detail.done : (Number(detail.loaded) || 0) + (Number(detail.failed) || 0)
+    );
     const ready = Boolean(detail.ready || (total > 0 && done >= total));
     const key = done + '/' + total + '/' + (ready ? 1 : 0);
     if (key !== lastKey && hudTex && hudTex.image) {
@@ -203,9 +207,10 @@
       if (dismissed) return;
       const api = window.AWorldsAvatarStand;
       const stands = sceneEl.querySelectorAll('[aw-avatar-stand]');
-      const initial = api && typeof api.getPreloadStatus === 'function'
-        ? api.getPreloadStatus(sceneEl)
-        : { total: stands.length, done: 0, ready: stands.length === 0 };
+      const initial =
+        api && typeof api.getPreloadStatus === 'function'
+          ? api.getPreloadStatus(sceneEl)
+          : { total: stands.length, done: 0, ready: stands.length === 0 };
       if (!initial || initial.total === 0 || initial.ready) {
         dismiss();
         return;

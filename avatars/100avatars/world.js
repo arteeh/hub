@@ -108,7 +108,12 @@
         const by = py * ph + 12;
         const rx = (px + 1) * pw - 12;
         const ry = (py + 1) * ph - 12;
-        for (const [cx, cy] of [[bx, by], [rx, by], [bx, ry], [rx, ry]]) {
+        for (const [cx, cy] of [
+          [bx, by],
+          [rx, by],
+          [bx, ry],
+          [rx, ry]
+        ]) {
           aCtx.fillStyle = '#33466b';
           aCtx.beginPath();
           aCtx.arc(cx, cy, 2.5, 0, Math.PI * 2);
@@ -212,10 +217,7 @@
         );
 
       shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          '#include <common>\nuniform float uAwFloorTime;\nvarying vec2 vAwFloorPos;'
-        )
+        .replace('#include <common>', '#include <common>\nuniform float uAwFloorTime;\nvarying vec2 vAwFloorPos;')
         .replace(
           '#include <map_fragment>',
           [
@@ -381,9 +383,47 @@
 
       for (const side of [-1, 1]) {
         batcher.add(unitBox, ribMat, side * (HALL_W * 0.5 - 0.21), HALL_H * 0.5, z, 0, 0, 0, 0.42, HALL_H, 0.44);
-        batcher.add(unitBox, neonMat, side * (HALL_W * 0.5 - 0.43), HALL_H * 0.5, z, 0, 0, 0, 0.055, HALL_H - 0.65, 0.075, noShadow);
-        batcher.add(unitBox, ribMat, side * (HALL_W * 0.5 - 0.8), HALL_H - 0.62, z, 0, 0, side * -Math.PI / 4, 1.65, 0.34, 0.44);
-        batcher.add(unitBox, neonMat, side * (HALL_W * 0.5 - 0.92), HALL_H - 0.74, z, 0, 0, side * -Math.PI / 4, 1.45, 0.045, 0.075, noShadow);
+        batcher.add(
+          unitBox,
+          neonMat,
+          side * (HALL_W * 0.5 - 0.43),
+          HALL_H * 0.5,
+          z,
+          0,
+          0,
+          0,
+          0.055,
+          HALL_H - 0.65,
+          0.075,
+          noShadow
+        );
+        batcher.add(
+          unitBox,
+          ribMat,
+          side * (HALL_W * 0.5 - 0.8),
+          HALL_H - 0.62,
+          z,
+          0,
+          0,
+          (side * -Math.PI) / 4,
+          1.65,
+          0.34,
+          0.44
+        );
+        batcher.add(
+          unitBox,
+          neonMat,
+          side * (HALL_W * 0.5 - 0.92),
+          HALL_H - 0.74,
+          z,
+          0,
+          0,
+          (side * -Math.PI) / 4,
+          1.45,
+          0.045,
+          0.075,
+          noShadow
+        );
         ao.add(side * (HALL_W * 0.5 - 0.25), 0.008, z, 0.85, 0.95, 0, 'rect');
       }
 
@@ -419,7 +459,20 @@
 
     for (const side of [-1, 1]) {
       batcher.add(unitBox, ribMat, side * 1.66, 1.525, -14.34, 0, 0, 0, 0.14, 3.05, 0.24);
-      batcher.add(unitBox, side < 0 ? cyanGlow : magentaGlow, side * 1.56, 1.52, -14.22, 0, 0, 0, 0.05, 2.8, 0.06, noShadow);
+      batcher.add(
+        unitBox,
+        side < 0 ? cyanGlow : magentaGlow,
+        side * 1.56,
+        1.52,
+        -14.22,
+        0,
+        0,
+        0,
+        0.05,
+        2.8,
+        0.06,
+        noShadow
+      );
     }
 
     const creditsW = 7.2;
@@ -505,14 +558,17 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
 
-    return new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.085,
-      map: new THREE.CanvasTexture(c),
-      vertexColors: true,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    }));
+    return new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        size: 0.085,
+        map: new THREE.CanvasTexture(c),
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
   }
 
   AFRAME.registerComponent('gallery-100avatars-world', {
@@ -525,12 +581,14 @@
       const setup = () => {
         if (built) return;
         built = true;
-        const ctrl = G.getController(sceneEl) || G.attach(sceneEl, {
-          quality: 'auto',
-          toneMapping: 'agx',
-          exposure: 1.06,
-          envIntensity: 1.25
-        });
+        const ctrl =
+          G.getController(sceneEl) ||
+          G.attach(sceneEl, {
+            quality: 'auto',
+            toneMapping: 'agx',
+            exposure: 1.06,
+            envIntensity: 1.25
+          });
 
         ctrl.setEnvironment({
           zenith: '#040710',
@@ -578,11 +636,7 @@
         const portals = sceneEl.components && sceneEl.components['aw-portals'];
         if (portals) {
           portals.validate = ({ x, y, z }) =>
-            Math.abs(y) < 0.5 &&
-            Math.abs(x) <= 2.7 &&
-            z >= -12.4 &&
-            z <= 9.2 &&
-            Math.hypot(x, z - 9.6) >= 2.1;
+            Math.abs(y) < 0.5 && Math.abs(x) <= 2.7 && z >= -12.4 && z <= 9.2 && Math.hypot(x, z - 9.6) >= 2.1;
         }
         const stands = sceneEl.querySelectorAll('[aw-avatar-stand]');
         for (const stand of stands) {

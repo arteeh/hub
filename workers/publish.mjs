@@ -1,6 +1,6 @@
-import {cpSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sites = {
@@ -18,10 +18,10 @@ function publish(site) {
   if (!Object.hasOwn(sites, site)) throw Error('Unknown site');
   const source = sites[site];
   const output = resolve(root, 'workers', site, 'public');
-  rmSync(output, {recursive: true, force: true});
-  mkdirSync(output, {recursive: true});
+  rmSync(output, { recursive: true, force: true });
+  mkdirSync(output, { recursive: true });
   function copy(path, name = path) {
-    cpSync(resolve(root, path), resolve(output, name), {recursive: true});
+    cpSync(resolve(root, path), resolve(output, name), { recursive: true });
   }
   if (site === 'hub') {
     for (const file of ['index.html', 'world.json', 'js/world.js', 'assets', 'portal.glb', '.well-known']) copy(file);
@@ -42,7 +42,12 @@ function publish(site) {
   } else {
     copy(source, '.');
     const page = resolve(output, 'index.html');
-    writeFileSync(page, readFileSync(page, 'utf8').replace('/' + source + '/world.json', '/world.json').replaceAll(/(?:\.\.\/)+/gu, '/'));
+    writeFileSync(
+      page,
+      readFileSync(page, 'utf8')
+        .replace('/' + source + '/world.json', '/world.json')
+        .replaceAll(/(?:\.\.\/)+/gu, '/')
+    );
   }
   if (!['garden', 'directory'].includes(site)) {
     for (const path of ['js/aw', 'favicon.ico', 'favicons', 'style.css']) copy(path);

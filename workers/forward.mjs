@@ -1,4 +1,14 @@
-const worlds = new Set(['square', 'lounge', '100avatars', 'commons', 'vrmc', 'directory', 'garden', 'greenhouse', 'converter']);
+const worlds = new Set([
+  'square',
+  'lounge',
+  '100avatars',
+  'commons',
+  'vrmc',
+  'directory',
+  'garden',
+  'greenhouse',
+  'converter'
+]);
 
 export default {
   fetch(request) {

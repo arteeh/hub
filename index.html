@@ -1,65 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <link rel="a-worlds" href="/world.json" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>arteeh</title>
+    <meta name="description" content="arteeh's place on the web: a platform in orbit with portals to other places." />
 
-<head>
-	<link rel="a-worlds" href="/world.json">
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<title>arteeh</title>
-	<meta name="description" content="arteeh's place on the web: a platform in orbit with portals to other places.">
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png" />
+    <link rel="manifest" href="/favicons/site.webmanifest" />
+    <meta name="theme-color" content="#05030c" />
 
-	<link rel="icon" href="/favicon.ico" sizes="32x32">
-	<link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
-	<link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
-	<link rel="manifest" href="/favicons/site.webmanifest">
-	<meta name="theme-color" content="#05030c">
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script src="js/aw/controls.js?v=2ba7f9a"></script>
+    <script src="js/aw/avatar.js?v=7b81fe2"></script>
+    <script src="js/aw/graphics.js?v=2487251"></script>
+    <script src="js/aw/orbit.js?v=019d111"></script>
+    <script src="js/aw/menu.js?v=2487251"></script>
+    <script src="js/aw/portals.js?v=2487251"></script>
+    <script src="js/aw/client.js?v=019d111"></script>
+    <script src="js/world.js?v=2487251"></script>
+    <meta name="presence-server" content="https://multiplayer.arteeh.com" />
+    <script src="js/aw/presence.js?v=e23f7be" data-room="hub"></script>
+    <script src="js/aw/sharing.js?v=7b81fe2"></script>
+    <script src="js/aw/shared-portals.js?v=2487251"></script>
+    <script src="js/aw/voice.js?v=ccbc41c"></script>
+    <script src="js/aw/identity.js?v=019d111"></script>
+  </head>
 
-	<link rel="stylesheet" href="style.css?v=5">
-	<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-	<script src="js/aw/controls.js?v=2ba7f9a"></script>
-	<script src="js/aw/avatar.js?v=7b81fe2"></script>
-	<script src="js/aw/graphics.js?v=2487251"></script>
-	<script src="js/aw/orbit.js?v=019d111"></script>
-	<script src="js/aw/menu.js?v=2487251"></script>
-	<script src="js/aw/portals.js?v=2487251"></script>
-	<script src="js/aw/client.js?v=019d111"></script>
-	<script src="js/world.js?v=2487251"></script>
-	<meta name="presence-server" content="https://multiplayer.arteeh.com">
-	<script src="js/aw/presence.js?v=e23f7be" data-room="hub"></script>
-	<script src="js/aw/sharing.js?v=7b81fe2"></script>
-	<script src="js/aw/shared-portals.js?v=2487251"></script>
-	<script src="js/aw/voice.js?v=ccbc41c"></script>
-	<script src="js/aw/identity.js?v=019d111"></script>
-</head>
+  <body>
+    <a-scene
+      renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
+      aw-graphics="quality: auto; toneMapping: agx; exposure: 1.08; envIntensity: 1.25"
+      loading-screen="dotsColor: #ff4fd8; backgroundColor: #05030c"
+      vr-mode-ui="enabled: true"
+      aw-menu
+      aw-portals
+      aw-shared-portals
+      aw-identity
+      aw-voice
+      aw-sharing
+    >
+      <a-entity aw-orbit-sky></a-entity>
+      <a-entity aw-orbit-planet></a-entity>
 
-<body>
+      <a-entity light="type: hemisphere; color: #7e8ad4; groundColor: #1c1030; intensity: 0.42"></a-entity>
+      <a-entity light="type: directional; color: #ffbe70; intensity: 0.42" position="-4 6 -14"></a-entity>
+      <a-entity light="type: point; color: #ff4fd8; intensity: 7.5; distance: 15" position="0 5.5 0"></a-entity>
 
-	<a-scene renderer="antialias: true; highRefreshRate: true; foveationLevel: 1"
-			 aw-graphics="quality: auto; toneMapping: agx; exposure: 1.08; envIntensity: 1.25"
-			 loading-screen="dotsColor: #ff4fd8; backgroundColor: #05030c"
-			 vr-mode-ui="enabled: true" aw-menu aw-portals aw-shared-portals aw-identity aw-voice aw-sharing>
+      <a-entity platform></a-entity>
+      <a-entity motes></a-entity>
+      <a-entity world></a-entity>
+      <a-entity id="rig" aw-person position="0 0 7.5" aw-controls="bounds: circle; boundsRadius: 9.55" aw-avatar>
+        <a-entity
+          id="camera"
+          camera="fov: 70"
+          position="0 1.6 0"
+          look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"
+        ></a-entity>
+        <a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
+        <a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
+      </a-entity>
+    </a-scene>
 
-
-		<a-entity aw-orbit-sky></a-entity>
-		<a-entity aw-orbit-planet></a-entity>
-
-		<a-entity light="type: hemisphere; color: #7e8ad4; groundColor: #1c1030; intensity: 0.42"></a-entity>
-		<a-entity light="type: directional; color: #ffbe70; intensity: 0.42" position="-4 6 -14"></a-entity>
-		<a-entity light="type: point; color: #ff4fd8; intensity: 7.5; distance: 15" position="0 5.5 0"></a-entity>
-
-		<a-entity platform></a-entity>
-		<a-entity motes></a-entity>
-		<a-entity world></a-entity>
-		<a-entity id="rig" aw-person position="0 0 7.5" aw-controls="bounds: circle; boundsRadius: 9.55" aw-avatar>
-			<a-entity id="camera" camera="fov: 70" position="0 1.6 0" look-controls="pointerLockEnabled: true; reverseTouchDrag: true; magicWindowTrackingEnabled: false"></a-entity>
-			<a-entity id="left" laser-controls="hand: left" raycaster="objects: .aw-hit"></a-entity>
-			<a-entity id="right" laser-controls="hand: right" raycaster="objects: .aw-hit"></a-entity>
-		</a-entity>
-
-	</a-scene>
-
-	<div id="joy" aria-hidden="true"><div id="knob"></div></div>
-
-</body>
-
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+  </body>
 </html>
