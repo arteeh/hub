@@ -543,7 +543,6 @@ AFRAME.registerComponent("world", {
     const scene = holder.sceneEl;
     const fixed = PORTALS.map((p) => onRim(p.angle, 9));
     this.ctrl = null;
-    this._portalCheckAt = 0;
 
     scene.addEventListener("loaded", () => {
       this.ctrl = getGraphicsController(scene);
@@ -597,22 +596,6 @@ AFRAME.registerComponent("world", {
     };
     sign("SOCIALS", -86);
     sign("PROJECTS", 86);
-  },
-  tick(t) {
-    if (!this.ctrl || t - this._portalCheckAt < 350) return;
-    this._portalCheckAt = t;
-    const portalsComp = this.el.sceneEl && this.el.sceneEl.components["aw-portals"];
-    const list = portalsComp && portalsComp._portals;
-    if (!list) return;
-    const entries = typeof list.values === "function" ? Array.from(list.values()) : Object.values(list);
-    for (let i = 0; i < entries.length; i++) {
-      const p = entries[i];
-      if (p && p.customScene && !p.customScene.userData.awShadowApplied) {
-        p.customScene.userData.awShadowApplied = true;
-        this.ctrl.applyShadowFlags(p.customScene, { cast: true, receive: true, skipBasic: true });
-        this.ctrl.registerAnisotropy(p.customScene);
-      }
-    }
   },
 });
 })();
