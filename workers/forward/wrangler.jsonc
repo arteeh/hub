@@ -53,6 +53,10 @@
       "custom_domain": true
     },
     {
+      "pattern": "converter.a-worlds.com",
+      "custom_domain": true
+    },
+    {
       "pattern": "www.arteeh.com",
       "custom_domain": true
     },
