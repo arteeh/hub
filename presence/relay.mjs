@@ -1,7 +1,9 @@
 import { createServer as http, request as httpRequest } from 'node:http';
 import { createServer as https, request as httpsRequest } from 'node:https';
-import { readFileSync, writeFileSync, renameSync } from 'node:fs';
-import { createHmac, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
+import { createCounterStore } from './counters.mjs';
+import { createStatisticsTracker } from './statistics.mjs';
 
 function runHealthcheck() {
   const tls = process.env.ORIGIN_TLS === '1';
@@ -250,50 +252,57 @@ async function startServer() {
   const { default: rtc } = await import('open-easyrtc');
   const { Server } = await import('socket.io');
 
-  const countsFile = process.env.COUNTS_FILE;
-  let counts = { total: {}, days: {} };
-  try {
-    if (countsFile) counts = JSON.parse(readFileSync(countsFile, 'utf8'));
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-  let saveTimer;
-  function save() {
-    clearTimeout(saveTimer);
-    saveTimer = undefined;
-    if (!countsFile) return;
-    try {
-      writeFileSync(countsFile + '.tmp', JSON.stringify(counts, null, 1) + '\n');
-      renameSync(countsFile + '.tmp', countsFile);
-    } catch (error) {
+  const turnHost = process.env.TURN_HOST || 'turn.arteeh.com';
+  const statsEnabled = process.env.STATISTICS_ENABLED !== '0';
+  const counters = createCounterStore({
+    file: process.env.COUNTS_FILE || '',
+    timeZone: process.env.COUNTS_TIMEZONE || 'Europe/Amsterdam',
+    onError(error) {
       console.error('Could not save counts:', error.message);
     }
+  });
+  const roomsConfig = [];
+  for (const [origin, roomSet] of allowed.entries()) {
+    for (const room of roomSet) roomsConfig.push({ origin, room });
   }
-  const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
-  let seen = { day: '', secret: null, codes: new Set() };
-  function firstToday(room, address) {
-    const day = today();
-    if (seen.day !== day) seen = { day, secret: randomBytes(32), codes: new Set() };
-    if (!address || seen.codes.size >= 100000) return false;
-    const code = createHmac('sha256', seen.secret)
-      .update(room + '\n' + address)
-      .digest('base64url')
-      .slice(0, 16);
-    if (seen.codes.has(code)) return false;
-    seen.codes.add(code);
-    return true;
-  }
-  function count(room, key) {
-    const day = today();
-    for (const scope of key === 'unique' ? [(counts.days[day] ??= {})] : [counts.total, (counts.days[day] ??= {})]) {
-      const site = (scope[room] ??= {});
-      site[key] = (site[key] ?? 0) + 1;
+  let io = null;
+  const statistics = createStatisticsTracker({
+    service: 'Arteeh Presence',
+    roomsConfig,
+    roomCapacity: capacity,
+    maxClients: capacity * 2,
+    mode: 'public',
+    originTls: process.env.ORIGIN_TLS === '1',
+    trustProxyHeader: 'cf-connecting-ip',
+    stunUrls: resolvedStunUrls,
+    turnHost,
+    turnPort: 3478,
+    turnTls: false,
+    turnTtlSeconds: 3600,
+    counters,
+    portalStore,
+    getRoomOnlineCount(roomName) {
+      return io?.sockets?.adapter?.rooms?.get(`aw-portals:${roomName}`)?.size ?? 0;
+    },
+    getEngineClientsCount() {
+      return io?.engine?.clientsCount ?? 0;
     }
-    saveTimer ??= setTimeout(save, 10000);
-  }
+  });
+
   function handleRequest(req, res) {
-    const ok = req.url === '/health' && req.method === 'GET';
-    res.writeHead(ok ? 200 : 404, { 'content-type': 'text/plain' });
+    if (statsEnabled && statistics.handleHttp(req, res)) {
+      return;
+    }
+    const ok = req.url === '/health' && (req.method === 'GET' || req.method === 'HEAD');
+    res.writeHead(ok ? 200 : 404, {
+      'content-type': 'text/plain; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff'
+    });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     res.end(ok ? 'ok\n' : 'not found\n');
   }
   const server =
@@ -307,39 +316,66 @@ async function startServer() {
           handleRequest
         )
       : http(handleRequest);
-  const io = new Server(server, {
+  io = new Server(server, {
     serveClient: false,
     maxHttpBufferSize: 32768,
     cors: { origin: [...allowed.keys()] },
     allowRequest(req, done) {
-      done(null, allowed.has(req.headers.origin) && io.engine.clientsCount < capacity * 2);
+      if (!allowed.has(req.headers.origin)) {
+        statistics.recordRejectedOrigin();
+        done(null, false);
+        return;
+      }
+      if (io.engine.clientsCount >= capacity * 2) {
+        statistics.recordRejectedCapacity();
+        done(null, false);
+        return;
+      }
+      done(null, true);
     }
+  });
+  io.on('connection', () => {
+    statistics.recordConnection();
   });
 
   const secret = readFileSync(process.env.TURN_SECRET_FILE || '/run/turn.secret', 'utf8').trim();
   if (secret.length < 32) throw Error('TURN shared secret too short');
   rtc.events.on('authenticate', (socket, _id, app, _user, _credential, _msg, next) => {
     const rooms = allowed.get(socket.handshake.headers.origin);
-    next(rooms && rooms.has(app) ? null : Error('Wrong application'));
+    if (!rooms || !rooms.has(app)) {
+      statistics.recordRejectedApp();
+      return next(Error('Wrong application'));
+    }
+    next(null);
+  });
+  rtc.events.on('roomLeave', (conn, room, next) => {
+    const socket = conn && conn.socket;
+    if (socket && room) {
+      socket.leave(`aw-portals:${room}`);
+      if (socket.data.awPortalsRoom === room) socket.data.awPortalsRoom = '';
+    }
+    statistics.recordRoomLeave();
+    rtc.events.defaultListeners.roomLeave(conn, room, next);
   });
   rtc.events.on('roomJoin', (conn, room, params, next) => {
     const socket = conn.socket;
     const rooms = allowed.get(socket.handshake.headers.origin);
     if (!rooms || !rooms.has(room) || (typeof conn.getAppName === 'function' && conn.getAppName() !== room)) {
+      statistics.recordRejectedRoom();
       return next(Error('Wrong room'));
     }
     rtc.events.defaultListeners.roomJoin(conn, room, params, (err, result) => {
       if (!err) {
         if (!socket.data.counted) {
           socket.data.counted = true;
-          count(room, 'visits');
-          if (firstToday(room, socket.handshake.headers['cf-connecting-ip'] || socket.handshake.address)) {
-            count(room, 'unique');
-          }
+          const rawIp = socket.handshake.headers['cf-connecting-ip'];
+          const addr =
+            typeof rawIp === 'string' && rawIp.trim() ? rawIp.split(',')[0].trim() : socket.handshake.address;
+          counters.recordVisit(room, addr);
           socket.on('portal', (id) => {
             if (room === 'hub' && !socket.data.left && portals.has(id)) {
               socket.data.left = true;
-              count(room, 'portal:' + id);
+              counters.recordEvent(room, 'portal:' + id);
             }
           });
         }
@@ -348,6 +384,7 @@ async function startServer() {
         socket.data.awPortalsRoom = room;
         socket.data.awPortalsPeerId = peerId;
         socket.join(`aw-portals:${room}`);
+        statistics.recordRoomJoin();
 
         if (!socket.data.awPortalsBound) {
           socket.data.awPortalsBound = true;
@@ -364,7 +401,10 @@ async function startServer() {
             const activePeer = socket.data.awPortalsPeerId;
             if (!activeRoom || !activePeer) return;
             const stored = portalStore.upsert(activeRoom, activePeer, rawPortal);
-            if (stored) socket.to(`aw-portals:${activeRoom}`).emit('aw-portal-upsert', stored);
+            if (stored) {
+              statistics.recordPortalUpsert();
+              socket.to(`aw-portals:${activeRoom}`).emit('aw-portal-upsert', stored);
+            }
           });
           socket.on('aw-portal-remove', (rawTarget) => {
             const activeRoom = socket.data.awPortalsRoom;
@@ -372,6 +412,7 @@ async function startServer() {
             if (!activeRoom || !activePeer) return;
             const removed = portalStore.remove(activeRoom, activePeer, rawTarget);
             if (removed) {
+              statistics.recordPortalRemove();
               socket.to(`aw-portals:${activeRoom}`).emit('aw-portal-remove', {
                 portalKey: removed.portalKey,
                 ownerId: removed.ownerId,
@@ -385,13 +426,16 @@ async function startServer() {
           room,
           portals: portalStore.snapshot(room)
         });
+      } else {
+        statistics.recordAuthError();
       }
       next(err, result);
     });
   });
   rtc.events.on('getIceConfig', (conn, next) => {
+    statistics.recordIceRequest();
     const username = Math.floor(Date.now() / 1000 + 3600) + ':' + conn.getEasyrtcid();
-    const host = process.env.TURN_HOST || 'turn.arteeh.com';
+    const host = turnHost;
     next(null, [
       { urls: resolvedStunUrls },
       {
@@ -420,7 +464,7 @@ async function startServer() {
   );
 
   function shutdown() {
-    save();
+    counters.flush();
     io.close(() => process.exit(0));
   }
   process.once('SIGTERM', shutdown);

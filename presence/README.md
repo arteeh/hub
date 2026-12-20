@@ -12,3 +12,6 @@ daily visitor and portfolio portal counts.
 
 Run behind nginx and Cloudflare Tunnel (`ORIGIN_TLS=0` on internal network) or
 with `ORIGIN_TLS=1` for direct TLS termination. Never publish `credentials/`.
+
+A built-in minimal statistics and diagnostics page is served at `/`
+(also `/statistics` and `/statistics.json`; set `STATISTICS_ENABLED=0` to disable).
